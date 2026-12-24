@@ -1,0 +1,30 @@
+id: android
+last_verified: 2026-12-24
+title: Android
+intro: Repeat on each Android phone and tablet. Menu names may vary slightly on Samsung, Pixel and other models.
+
+steps:
+  - id: an-up
+    title: Update Android and Google Play system updates
+    body: Updates close known security holes. Check both Android updates and Google Play system updates. If a device is too old to get updates, it's better not to keep email and banking on it.
+    path: Settings → System → System update
+
+  - id: an-code
+    title: Check your screen lock
+    body: Use a PIN of at least 6 digits (not a birth date) or a password. Turn on fingerprint or face unlock so you type your PIN less often in public.
+    path: Settings → Security & privacy → Device unlock
+
+  - id: an-protect
+    title: Check Google Play Protect
+    body: It automatically scans installed apps for malware. Make sure scanning is turned on.
+    path: Google Play → profile icon → Play Protect
+
+  - id: an-theft
+    title: Turn on Find My Device and Theft protection
+    body: Turn on Find My Device, along with Theft Detection Lock, Offline Device Lock and Remote Lock, so a snatched phone locks itself automatically.
+    path: Settings → Google → All services → Theft protection
+
+  - id: an-apk
+    title: Turn off "Install unknown apps" and remove unused apps
+    body: Check which apps are allowed to install outside files (APKs). Browsers, messengers and file managers should have this switched off.
+    path: Settings → Apps → Special app access → Install unknown apps

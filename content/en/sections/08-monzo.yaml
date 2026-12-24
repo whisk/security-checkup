@@ -1,0 +1,20 @@
+id: monzo
+last_verified: 2026-12-24
+title: Monzo
+intro: Current account and savings Pots. Monzo's Added Security protects large transfers even if someone saw your phone PIN.
+
+steps:
+  - id: mz-bio
+    title: Turn on biometrics for app access and payments
+    body: Require Face ID or fingerprint to open the app and approve transfers.
+    path: Profile icon → Settings → Privacy & security
+
+  - id: mz-add
+    title: Turn on Added Security
+    body: "Set a daily allowance for transfers and Pot withdrawals, then choose at least two checks for larger amounts: Known Locations (such as home), a Trusted Contact who uses Monzo, or a Secret QR Code kept safely at home."
+    path: Profile icon → Settings → Privacy & security → Added Security
+
+  - id: mz-cards
+    title: Check your contact details and connected payments
+    body: Make sure your current UK number and Gmail are listed. Review recurring payments and connected third-party apps (Open Banking) and remove any you don't use.
+    path: Profile icon → Settings → Personal details

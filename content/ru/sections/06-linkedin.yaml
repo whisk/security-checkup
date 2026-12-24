@@ -1,0 +1,44 @@
+id: linkedin
+last_verified: 2026-12-24
+phase: messaging
+title: LinkedIn
+intro: Рабочие контакты и резюме. Взломанные аккаунты часто используют, чтобы рассылать мошеннические ссылки от вашего имени.
+
+steps:
+  - id: li-num
+    repeat: true
+    title: Проверьте почту и номер телефона
+    body: Оставьте только актуальную почту и действующий номер телефона, через них восстанавливают доступ.
+    path: Настройки и конфиденциальность → Вход и безопасность
+    link:
+      label: "LinkedIn: вход и безопасность"
+      url: https://www.linkedin.com/mypreferences/g/sign-in-and-security
+
+  - id: li-dev
+    repeat: true
+    title: Проверьте, где выполнен вход
+    body: Завершите незнакомые сеансы и старые устройства, которыми больше не пользуетесь.
+    path: Настройки и конфиденциальность → Вход и безопасность → Где выполнен вход
+    link:
+      label: "LinkedIn: вход и безопасность"
+      url: https://www.linkedin.com/mypreferences/g/sign-in-and-security
+
+  - id: li-2
+    repeat: false
+    title: Включите двухэтапную проверку (two-step verification)
+    body: Выберите «Приложение для аутентификации» и добавьте аккаунт в Google Authenticator. Если не получается, подойдёт SMS.
+    path: Настройки и конфиденциальность → Вход и безопасность → Двухэтапная проверка
+    link:
+      label: "LinkedIn: вход и безопасность"
+      url: https://www.linkedin.com/mypreferences/g/sign-in-and-security
+
+  - id: li-key
+    repeat: false
+    optional: true
+    title: Создайте passkey (ключ доступа)
+    body: Вход по Face ID или Touch ID вместо пароля.
+    callout: passkey
+    path: Настройки и конфиденциальность → Вход и безопасность → Ключи доступа
+    link:
+      label: "LinkedIn: вход и безопасность"
+      url: https://www.linkedin.com/mypreferences/g/sign-in-and-security

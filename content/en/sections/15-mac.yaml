@@ -1,0 +1,38 @@
+id: mac
+last_verified: 2026-12-24
+title: Mac
+
+steps:
+  - id: c-up
+    title: Update macOS and turn on automatic updates
+    body: Click ⓘ next to automatic updates and switch everything on.
+    path: System Settings → General → Software Update
+
+  - id: c-share
+    title: Check sharing
+    body: Sharing lets others connect to the computer over the network. At home you rarely need it, so turn it all off. Keep only what you use.
+    path: System Settings → General → Sharing
+
+  - id: c-fw
+    title: Turn on the firewall
+    body: It blocks unwanted incoming connections. Everyday browsing isn't affected.
+    path: System Settings → Network → Firewall
+
+  - id: c-fv
+    title: Turn on disk encryption (FileVault)
+    body: If your Mac is lost or stolen, no one can read the files on the drive without your password.
+    path: System Settings → Privacy & Security → FileVault
+
+  - id: c-chrome
+    subheading: Chrome on Mac
+    title: Run Safety Check
+    body: |-
+      Chrome finds what needs fixing.
+      **What it covers:** browser updates, leaked passwords and harmful extensions.
+      **What else you need:** to review your other extensions, in the step below.
+    path: Chrome → ⋮ → Settings → Privacy and security → Safety Check
+
+  - id: c-ext
+    title: Remove extensions you don't need
+    body: Many extensions can see page contents, including what you type. Keep only the ones you use.
+    path: Chrome → ⋮ → Extensions → Manage Extensions

@@ -1,0 +1,44 @@
+id: paypal
+last_verified: 2026-12-24
+phase: finance
+title: PayPal
+intro: Напрямую связан с банковскими картами и счетами. Взлом PayPal позволяет оплачивать покупки с привязанных карт без ввода их данных.
+
+steps:
+  - id: pp-num
+    repeat: true
+    title: Проверьте почту, телефон и активные входы
+    body: Оставьте только актуальный Gmail и британский номер телефона. В списке активных входов выйдите со всех незнакомых и старых устройств.
+    path: Настройки → Безопасность
+    link:
+      label: "PayPal: безопасность"
+      url: https://www.paypal.com/myaccount/security/
+
+  - id: pp-2
+    repeat: false
+    title: Включите двухэтапную проверку (2-step verification)
+    body: Откройте PayPal в браузере (в мобильном приложении этого раздела обычно нет). Выберите приложение для аутентификации и добавьте аккаунт в Google Authenticator.
+    path: Настройки → Безопасность → Двухэтапная проверка
+    link:
+      label: "PayPal: безопасность"
+      url: https://www.paypal.com/myaccount/security/
+
+  - id: pp-key
+    repeat: false
+    optional: true
+    title: Создайте passkey (ключ доступа)
+    body: Вход по Face ID или Touch ID вместо пароля. Здесь же можно удалить старые ключи.
+    callout: passkey
+    path: Настройки → Безопасность → Ключи доступа
+    link:
+      label: "PayPal: безопасность"
+      url: https://www.paypal.com/myaccount/security/
+
+  - id: pp-pay
+    repeat: true
+    title: Проверьте автоматические платежи и карты
+    body: Отмените подписки и автоплатежи для магазинов, которыми больше не пользуетесь, и удалите старые банковские карты.
+    path: Настройки → Платежи → Автоматические платежи
+    link:
+      label: "PayPal: автоматические платежи"
+      url: https://www.paypal.com/myaccount/autopay/

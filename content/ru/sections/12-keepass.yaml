@@ -1,0 +1,27 @@
+id: keepass
+last_verified: 2026-12-24
+phase: passwords
+title: KeePass
+intro: Для тех, кто хочет хранить копию отдельно от Google. Это копия листа с кодами в зашифрованном файле.
+
+steps:
+  - id: p-kee
+    repeat: false
+    optional: true
+    title: Создайте базу KeePass
+    body: Это зашифрованный файл с паролями. На Mac его открывает KeePassXC, на iPhone и iPad KeePassium. Создайте файл в iCloud Drive, а копию держите на самом Mac.
+    link:
+      label: Скачать KeePassXC для Mac
+      url: https://keepassxc.org/download/
+
+  - id: p-master
+    repeat: false
+    optional: true
+    title: Запишите главный пароль базы
+    body: Возьмите четыре-пять случайных слов. Если их забыть, файл не откроет никто. Храните запись отдельно от листа с кодами.
+
+  - id: p-fillkee
+    repeat: true
+    optional: true
+    title: Сохраните в базе самое важное
+    body: Всё то же, что на листе с кодами. При повторной проверке убедитесь, что база открывается и записи не устарели.

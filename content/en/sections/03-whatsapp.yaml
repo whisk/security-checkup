@@ -1,0 +1,35 @@
+id: whatsapp
+last_verified: 2026-12-24
+title: WhatsApp
+intro: Without extra protection, a text code is enough to sign in. That code is what scammers ask for.
+
+steps:
+  - id: w-check
+    title: Go through Privacy Checkup
+    body: |-
+      WhatsApp puts its main settings in one place.
+      **What it covers:** who can contact you, who sees your details, and how your chats and account are protected.
+      **What else you need:** to check your number and linked devices, in the steps below.
+    path: Settings → Privacy → Privacy Checkup
+    link:
+      label: "WhatsApp: About privacy checkup"
+
+  - id: w-num
+    title: Check the account's number
+    body: If the number is no longer yours, its next owner could sign in. Change it while the old SIM still works. Your chats are kept.
+    path: Settings → Account → Change number
+
+  - id: w-dev
+    title: Check linked devices
+    body: These are computers and tablets where your chats are open. Log out any you don't recognise.
+    path: Settings → Linked devices
+
+  - id: w-2
+    title: Turn on two-step verification
+    body: A text code will no longer be enough without your PIN. Use 6 digits, but not your phone's passcode. If it asks for a password, two or three random words will do. Write it down and add your Gmail for resetting it.
+    path: Settings → Account → Two-step verification
+
+  - id: w-key
+    title: Create a passkey
+    body: When you change phones, you can sign in with Face ID instead of a text.
+    path: Settings → Account → Passkeys

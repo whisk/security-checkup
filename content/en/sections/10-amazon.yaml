@@ -1,0 +1,33 @@
+id: amazon
+last_verified: 2026-12-24
+title: Amazon
+intro: Saved cards, delivery addresses and subscriptions. Your Amazon account also controls one-click orders and devices like Kindle or Alexa.
+
+steps:
+  - id: am-num
+    title: Check your email, phone and saved cards
+    body: Under Login & security, keep only your Gmail and current phone number. Then go to Your Payments and remove any cards you no longer use.
+    path: Account & Lists → Your Account → Login & security
+    link:
+      label: "Amazon: Login & security"
+
+  - id: am-2
+    title: Turn on 2-Step Verification
+    body: Add Google Authenticator as your primary method and your phone number as a backup.
+    path: Your Account → Login & security → 2-step verification
+    link:
+      label: "Amazon: 2-Step Verification"
+
+  - id: am-key
+    title: Create a passkey
+    body: Sign in with Face ID or Touch ID instead of a password.
+    path: Your Account → Login & security → Passkeys
+    link:
+      label: "Amazon: Login & security"
+
+  - id: am-dev
+    title: Check registered devices and connected apps
+    body: Deregister old or unknown Kindle, Fire TV, Alexa or phone sessions. Under Login & security, also remove third-party apps with access to your data.
+    path: Your Account → Content and devices → Devices
+    link:
+      label: "Amazon: Devices"

@@ -1,0 +1,33 @@
+id: gosuslugi
+last_verified: 2026-12-24
+title: Gosuslugi
+intro: Documents, taxes and sign-in to many Russian banks and services. Scammers often try to talk people out of a Gosuslugi code over the phone.
+
+steps:
+  - id: gu-num
+    title: Check your phone number and email
+    body: "You need your Russian (+7) number: use and top up the SIM now and then so the network doesn't cut it off. Use your Gmail for the email so you receive alerts about sign-ins and changes."
+    path: Profile → Contact details
+    link:
+      label: "Gosuslugi: Account"
+
+  - id: gu-2
+    title: Turn on sign-in confirmation via an authenticator app (TOTP)
+    body: Choose "Одноразовый код (TOTP)" (One-time code, TOTP) and add the account to Google Authenticator. The codes work without mobile signal or roaming. Sign in to your Google Account inside Google Authenticator, otherwise losing your phone means restoring Gosuslugi access through a Russian bank or MFC.
+    path: Profile → Security → Sign-in → Sign-in confirmation
+    link:
+      label: "Gosuslugi: Security"
+
+  - id: gu-dev
+    title: Check active sessions and granted permissions
+    body: Under "Действия в системе" (System activity), check which devices have signed in and sign out of any you don't recognise. Then, under "Согласия и доверенности" (Consents and powers of attorney), revoke access for services and banks you no longer use.
+    path: Profile → Security → System activity
+    link:
+      label: "Gosuslugi: Security"
+
+  - id: gu-help
+    title: Add a trusted contact
+    body: This is someone close to you with a verified Gosuslugi account. If anyone tries to reset your password, a confirmation request goes to them first. They won't see your documents or personal data.
+    path: Profile → Security → Trusted contact
+    link:
+      label: "Gosuslugi: Security"

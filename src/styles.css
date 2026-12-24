@@ -1,0 +1,377 @@
+/* ==========================================================================
+   Design tokens & color scheme
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #161719);
+  --ink: light-dark(#1a1b1e, #ececee);
+  --soft: light-dark(#5b5e66, #a9acb5);
+  --line: light-dark(#dcdde1, #36383e);
+  --fill: light-dark(#f3f4f5, #202226);
+  --acc: light-dark(#0b57a4, #8abdf5);
+  --onacc: light-dark(#fff, #10151c);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   Base layout & typography
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.55 "Golos Text", system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+.in {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 max(4vw, 16px);
+}
+
+section {
+  padding: 36px 0;
+  border-top: 1px solid var(--line);
+}
+
+h1 {
+  font-size: clamp(32px, 5vw, 42px);
+  line-height: 1.12;
+  margin: 32px 0 14px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 18px;
+  margin: 26px 0 6px;
+  font-weight: 600;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+button,
+summary {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: var(--acc);
+}
+
+:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Language & mode visibility
+   ========================================================================== */
+
+html[data-l="ru"] .e,
+html[data-l="en"] .r {
+  display: none;
+}
+
+html[data-mode="first"] .lead-again,
+html[data-mode="again"] .lead-first,
+html[data-mode="again"] .phase-time,
+html[data-mode="again"] .step[data-repeat="false"] {
+  display: none;
+}
+
+/* ==========================================================================
+   Header, segmented controls & table of contents
+   ========================================================================== */
+
+header {
+  padding: 20px 0 36px;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  justify-content: space-between;
+}
+
+.seg {
+  display: inline-flex;
+  gap: 18px;
+}
+
+.seg button {
+  border: 0;
+  background: none;
+  min-height: 44px;
+  padding: 6px 0;
+  color: var(--soft);
+  border-bottom: 2px solid transparent;
+}
+
+.seg button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-color: var(--ink);
+}
+
+#toc {
+  margin-top: 26px;
+  border-top: 1px solid var(--ink);
+}
+
+#toc button {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+
+#toc button:hover {
+  color: var(--acc);
+}
+
+#toc b {
+  font-weight: 400;
+  color: var(--soft);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+#toc .done b {
+  color: var(--acc);
+  font-weight: 600;
+}
+
+#toc .skip {
+  color: var(--soft);
+}
+
+#total {
+  margin: 14px 0 0;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+/* ==========================================================================
+   Intro & guidance sections
+   ========================================================================== */
+
+dl {
+  margin: 0;
+}
+
+dt {
+  font-weight: 600;
+  margin-top: 14px;
+}
+
+dd {
+  margin: 2px 0 0;
+}
+
+#start ul {
+  padding-left: 1.15em;
+  margin: 0;
+}
+
+#start li {
+  margin: 8px 0;
+}
+
+#rules dt {
+  font-size: 18px;
+}
+
+.repeat-heading {
+  margin-top: 30px;
+}
+
+/* ==========================================================================
+   Checklist phases, accordions & steps
+   ========================================================================== */
+
+main section > p {
+  color: var(--soft);
+}
+
+details {
+  border-top: 1px solid var(--ink);
+  margin-top: 20px;
+}
+
+summary {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 54px;
+  font-size: 20px;
+  font-weight: 600;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary b {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+summary::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: solid var(--soft);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin: -5px 5px 0 0;
+  flex: none;
+}
+
+details[open] > summary::after {
+  transform: rotate(225deg);
+  margin-top: 5px;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 0 10px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+
+.step input {
+  width: 22px;
+  height: 22px;
+  margin: 3px 0 0;
+  accent-color: var(--acc);
+  cursor: pointer;
+}
+
+.step label {
+  font-weight: 600;
+  cursor: pointer;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.step p {
+  margin: 0 0 8px;
+}
+
+.path {
+  background: var(--fill);
+  padding: 9px 12px;
+  border-radius: 6px;
+  margin: 8px 0;
+  font-size: 16px;
+}
+
+.path small {
+  display: block;
+  font-size: 14px;
+  color: var(--soft);
+  margin-top: 2px;
+}
+
+.more {
+  border-left: 2px solid var(--line);
+  padding-left: 14px;
+  margin: 4px 0 12px;
+}
+
+.more p:last-child {
+  margin-bottom: 0;
+}
+
+.subh {
+  font-size: 19px;
+  margin: 22px 0 12px;
+}
+
+.opt {
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 1px 7px;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+.opt.start {
+  color: var(--onacc);
+  background: var(--acc);
+  border-color: var(--acc);
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.plain {
+  background: none;
+  border: 0;
+  color: var(--soft);
+  text-decoration: underline;
+  min-height: 44px;
+  padding: 0;
+  font-size: 15px;
+}

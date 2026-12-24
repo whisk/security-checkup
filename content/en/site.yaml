@@ -1,0 +1,92 @@
+lang: en
+title: Personal security checkup
+
+ui:
+  mode_group_label: Mode
+  lang_group_label: Language
+  toc_label: Contents
+  modes:
+    first:
+      label: First setup
+      lead: A little over an hour, plus about 10 minutes per device. You can do it in parts.
+    again:
+      label: Repeat check
+      lead: What may have changed in six months. About 15 minutes.
+  language_name: English
+  badges:
+    start_here: start here
+    optional: optional
+  status:
+    progress: "{done} of {total}"
+    not_used: not used
+    optional: optional
+    total: "{done} of {total} completed"
+  actions:
+    skip_section: I don't use this
+    restore_section: Restore this section
+    reset: Clear ticks
+    reset_confirm: Press again to clear
+
+phases:
+  - id: accounts
+    title: 1. Main accounts
+    duration: About 15 minutes.
+  - id: messaging
+    title: 2. Messaging and social media
+    duration: About 25 minutes.
+  - id: finance
+    title: 3. Money and shopping
+    duration: About 25 minutes.
+  - id: passwords
+    title: 4. Passwords
+    duration: About 20 minutes, longer if many passwords need changing.
+  - id: devices
+    title: 5. Devices
+    duration: About 10 minutes per device.
+  - id: russian
+    title: 6. Russian services
+    duration: About 30 minutes.
+
+callouts:
+  passkey:
+    toggle: More about passkeys
+    body: |-
+      Nobody can spy it, talk you out of it over the phone or have you type it into a fake site.
+      **Where to save it:** Apple's Passwords app. It is then usually on all your iPhones, iPads and Macs.
+      **If you lose your phone:** sign in another way, as before. A passkey saved with Apple comes back on a new phone with your account.
+      **What to avoid:** don't create one on someone else's device, or its owner could sign in to your account.
+
+before_start:
+  title: Before you start
+  body: |-
+    Most accounts are lost because of a password. Password databases leak from websites all the time, and leaked passwords are automatically tried on email, social media and shops. If you use the same one everywhere, a single leak is enough. Losing your email is the most dangerous, because it is used to reset the passwords for everything else.
+
+    Often people are simply tricked. They get a link to a fake sign-in page, or a call from someone posing as a bank, support staff or a friend who asks for a text code. That code opens their WhatsApp or Telegram, and their contacts are then asked for money.
+
+    Some causes are less obvious. An old phone number that still receives codes has been given to someone else. An account is still open on a device that was sold or belongs to someone else. A phone or browser hasn't been updated for a long time, or an unneeded extension can see everything typed on websites.
+
+    - Start with Google and Apple: they are used to recover the other accounts.
+    - Menus may differ slightly. If something is missing or unclear, skip the step and ask someone who knows about these things.
+    - Open this page in Chrome, not inside a messaging app.
+    - This is just a text guide: the page isn't connected to your accounts and changes nothing in them. The ticks are only for your convenience and may disappear over time.
+
+scam_rules:
+  title: How to recognise a scam
+  intro: Scammers pose as a bank, support staff or a relative, and almost always press you to hurry.
+  items:
+    - term: Don't share codes with anyone
+      description: Not with a bank, support staff or relatives.
+    - term: Don't sign in through links in messages
+      description: A fake site can look exactly like the real one. Open the app yourself or type the address.
+    - term: Check any request for money with a call
+      description: "Use a number you already had, even if you got a voice or video message: those can be faked."
+    - term: If you are being rushed, end the conversation
+      description: Hang up and call back yourself on a number you know.
+
+incident_response:
+  title: If you see a sign-in that isn't yours
+  body: End that session in the device list, then change the account's password. Check that the recovery phone and email haven't been changed. If money may be involved, call your bank first on the number on your card. In the UK, 159 connects you to many banks.
+
+repeat_check:
+  title: The repeat check
+  body: Set a reminder on your phone for every six months. Next time, choose "Repeat check" at the top of the page.

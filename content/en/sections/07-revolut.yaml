@@ -1,0 +1,25 @@
+id: revolut
+last_verified: 2026-12-24
+title: Revolut
+intro: Accounts, transfers and savings. The in-app controls help protect your money even if an unlocked phone is stolen.
+
+steps:
+  - id: rev-code
+    title: Check your passcode and biometrics
+    body: Set a separate passcode for Revolut that is different from your phone's screen lock. Turn on Face ID or fingerprint sign-in.
+    path: Profile icon → Security → Passcode & biometrics
+
+  - id: rev-wealth
+    title: Turn on Wealth Protection and Street Mode
+    body: Wealth Protection asks for a selfie check before money is withdrawn from savings or investments. Inside it, open Transfers and turn on Street Mode so large transfers away from home or trusted locations are delayed and require extra confirmation.
+    path: Profile icon → Security → Wealth Protection → Transfers → Street Mode
+
+  - id: rev-dev
+    title: Check trusted devices and recurring payments
+    body: Remove old or unknown devices. While there, review your subscriptions and scheduled card payments and cancel ones you no longer need.
+    path: Profile icon → Security → Devices
+
+  - id: rev-key
+    title: Check or create a passkey
+    body: Lets you sign in with Face ID or Touch ID and see which devices hold a key to your account. Revoke any you don't use.
+    path: Profile icon → Account → Passkeys

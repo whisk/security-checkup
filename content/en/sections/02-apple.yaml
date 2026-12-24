@@ -1,0 +1,29 @@
+id: apple
+last_verified: 2026-12-24
+title: Apple
+intro: Backups, photos, purchases and finding a lost phone.
+
+steps:
+  - id: a-check
+    title: Go through Safety Check on your iPhone
+    body: |-
+      Apple walks you through your access settings.
+      **What it covers:** which people and apps can see your location, photos and other data, plus your devices.
+      Choose Manage Sharing & Access, not Emergency Reset: a reset cuts everyone off at once, including family.
+      **What else you need:** a recovery contact, in the steps below.
+    path: Settings → Privacy & Security → Safety Check
+
+  - id: a-num
+    title: Check two-factor authentication and your number
+    body: "It is almost certainly on already. Check the trusted numbers, which receive your codes: you want your UK number and a close relative's, in case you lose your phone. Add new ones first, then remove old ones."
+    path: Settings → [your name] → Sign-In & Security → Two-Factor Authentication
+
+  - id: a-dev
+    title: Review your list of devices
+    body: "The bottom of the page lists every device using your account. Remove any you've sold, given away or don't recognise: they can receive your codes."
+    path: Settings → [your name]
+
+  - id: a-help
+    title: Add a trusted person as a recovery contact
+    body: This is someone close to you with an iPhone, iPad or Mac who can get a code for you if you forget your password. They won't see your data.
+    path: Settings → [your name] → Sign-In & Security → Recovery Contacts

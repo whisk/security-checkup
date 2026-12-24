@@ -1,0 +1,38 @@
+id: vk
+last_verified: 2026-12-24
+title: VKontakte
+intro: Messages, photos and a shared VK ID sign-in for other VK services (such as Mail.ru). VKontakte has no security checkup of its own.
+
+steps:
+  - id: v-num
+    title: Check your phone number and email
+    body: These are used to recover access. Make sure your current phone number and an email you use, such as Gmail, are listed. Use and top up a Russian SIM now and then so it isn't cut off.
+    path: VK ID → Personal data
+    link:
+      label: "VK ID: Account"
+
+  - id: v-dev
+    title: Check devices and activity history
+    body: End sessions you don't recognise. If unsure, choose "Завершить все остальные сеансы" (End all other sessions) and sign in again on your own devices. While there, check connected sites and apps and remove ones you don't use.
+    path: VK ID → Security and sign-in → Devices
+    link:
+      label: "VK ID: Security and sign-in"
+
+  - id: v-2
+    title: Turn on two-factor authentication
+    body: Choose "Приложение для генерации кодов" (Authenticator app) and add the account to Google Authenticator. If that doesn't work, texts or notifications on another device are fine.
+    path: VK ID → Security and sign-in → Two-factor authentication
+    link:
+      label: "VK ID: Security and sign-in"
+
+  - id: v-codes
+    title: Write down your backup codes
+    body: "Single-use codes for when you don't have your phone. Keep them with your Google codes. If you change your password later, the old codes stop working: save a new set."
+    path: VK ID → Security and sign-in → Two-factor authentication → Backup codes
+
+  - id: v-key
+    title: Turn on OnePass (passkey)
+    body: Sign in with Face ID or Touch ID instead of a password.
+    path: VK ID → Security and sign-in → OnePass
+    link:
+      label: "VK ID: Security and sign-in"

@@ -1,0 +1,33 @@
+id: linkedin
+last_verified: 2026-12-24
+title: LinkedIn
+intro: Work contacts and your CV. Hacked accounts are often used to send scam links in your name.
+
+steps:
+  - id: li-num
+    title: Check your email and phone number
+    body: Keep only an email you use and your current phone number, as they are used to recover access.
+    path: Settings & Privacy → Sign in & security
+    link:
+      label: "LinkedIn: Sign in & security"
+
+  - id: li-dev
+    title: Check where you're signed in
+    body: End any sessions you don't recognise and old devices you no longer use.
+    path: Settings & Privacy → Sign in & security → Where you're signed in
+    link:
+      label: "LinkedIn: Sign in & security"
+
+  - id: li-2
+    title: Turn on two-step verification
+    body: Choose Authenticator app and add the account to Google Authenticator. If that doesn't work, SMS is fine.
+    path: Settings & Privacy → Sign in & security → Two-step verification
+    link:
+      label: "LinkedIn: Sign in & security"
+
+  - id: li-key
+    title: Create a passkey
+    body: Sign in with Face ID or Touch ID instead of a password.
+    path: Settings & Privacy → Sign in & security → Passkeys
+    link:
+      label: "LinkedIn: Sign in & security"
