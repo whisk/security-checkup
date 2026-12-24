@@ -25,11 +25,11 @@ Stay focused on factual accuracy, schema correctness, and build verification. Do
 3. **Create the section files**
    - Choose the next appropriate filename `NN-<id>.yaml` (if renumbering existing files to keep TOC order aligned with phases, **never** change existing `id` or step `id` values).
    - Pick a unique step `id` prefix that does not collide with any existing step `id`.
-   - Write the full Russian section in `content/ru/sections/NN-<id>.yaml` with `last_verified: YYYY-MM-DD` (today's date).
+   - Write the full Russian section in `content/ru/sections/NN-<id>.yaml` with `last_verified: YYYY-MM-DD` (today's date), `phase`, `picker_group` (or `kind: device` / `always_included: true`), `minutes`, and optional step-level `devices: [...]`.
+   - Add a matching bundled `24×24` SVG icon in `src/icons/<id>.svg` (or reference an existing icon via `icon: <name>`).
    - For English (`content/en/sections/NN-<id>.yaml`):
      - **Default:** create a minimal stub file containing only `id: <id>` (omitting `last_verified`), relying on `scripts/build.mjs`'s `ru` fallback with build warnings.
      - **If full English translation is requested:** write the full English section and set `last_verified: YYYY-MM-DD` after verifying English UI labels.
-   - Update phase durations in `content/ru/site.yaml` and `content/en/site.yaml` only if needed.
 
 4. **Validate & build**
    - Run `npm run check && npm run build`.

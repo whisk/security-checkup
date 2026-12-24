@@ -1,0 +1,34 @@
+id: iphone
+last_verified: 2026-12-24
+title: iPhone
+
+steps:
+  - id: i-up
+    title: Update the system and turn on automatic updates
+    body: Updates close holes that attackers already know about. Turn on automatic install for the system and system files. If the device is too old for updates, it's better not to keep email or banking on it.
+    path: Settings → General → Software Update → Automatic Updates
+
+  - id: i-apps
+    title: Turn on app updates
+    body: Apps will then update themselves. The switch is called App Updates.
+    path: Settings → Apps → App Store
+
+  - id: i-code
+    title: Check your passcode
+    body: Anyone who knows your phone's passcode can open almost everything. Use at least 6 digits, but not a birthday. Turn on Face ID or Touch ID so you enter it in public less often.
+    path: Settings → Face ID & Passcode
+
+  - id: i-stolen
+    title: Turn on Stolen Device Protection
+    body: Away from familiar locations, iPhone requires Face ID or Touch ID with no passcode fallback to access passwords and cards, and adds a one-hour delay before changing your Apple Account password.
+    path: Settings → Face ID & Passcode → Stolen Device Protection
+
+  - id: i-prof
+    title: Remove unused apps and check profiles
+    body: A profile gives someone control over your phone. The list is usually empty. Leave a work profile or a VPN you know, and remove the rest.
+    path: Settings → General → VPN & Device Management
+
+  - id: i-air
+    title: Limit AirDrop
+    body: Choose Contacts Only so strangers nearby can't offer you files.
+    path: Settings → General → AirDrop

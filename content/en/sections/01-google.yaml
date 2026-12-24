@@ -15,7 +15,7 @@ steps:
 
   - id: g-num
     title: Check your recovery phone and email
-    body: This is where a code goes if you forget your password. Keep only your current UK number, and use a different mailbox for the email, such as iCloud Mail. A new number takes about 7 days to start working.
+    body: This is where a code goes if you forget your password. Keep only your current phone number, and use a different mailbox for the email, such as iCloud Mail. A new number takes about 7 days to start working.
     path: Google Account → Security & sign-in → How you sign in to Google
     link:
       label: "Google: Security & sign-in"

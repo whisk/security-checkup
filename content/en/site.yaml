@@ -1,51 +1,57 @@
 lang: en
-title: Personal security checkup
+title: Information security checklist
 
 ui:
-  mode_group_label: Mode
   lang_group_label: Language
   toc_label: Contents
-  modes:
-    first:
-      label: First setup
-      lead: A little over an hour, plus about 10 minutes per device. You can do it in parts.
-    again:
-      label: Repeat check
-      lead: What may have changed in six months. About 15 minutes.
+  lead: "{time}. You can do it in parts."
   language_name: English
   badges:
     start_here: start here
     optional: optional
   status:
     progress: "{done} of {total}"
-    not_used: not used
     optional: optional
     total: "{done} of {total} completed"
+    time_minutes: About {m} min
+    time_hours: About {h} hr
+    time_hours_minutes: About {h} hr {m} min
   actions:
-    skip_section: I don't use this
-    restore_section: Restore this section
+    edit_selection: Edit services & devices
     reset: Clear ticks
     reset_confirm: Press again to clear
 
+picker:
+  lead: Pick the devices and services you use — the checklist will include only what's relevant to you.
+  devices_title: Devices
+  services_title: Services
+  submit: Show my checklist
+  submit_count: "Show checklist ({count})"
+  groups:
+    - id: accounts
+      title: Universal accounts
+    - id: messaging
+      title: Messengers and social
+    - id: finance
+      title: Finance and shopping
+    - id: browsers
+      title: Browsers and passwords
+    - id: uk
+      title: United Kingdom
+    - id: ru
+      title: Russia
+
 phases:
   - id: accounts
-    title: 1. Main accounts
-    duration: About 15 minutes.
+    title: Main accounts
   - id: messaging
-    title: 2. Messaging and social media
-    duration: About 25 minutes.
+    title: Messaging and social media
   - id: finance
-    title: 3. Money and shopping
-    duration: About 25 minutes.
+    title: Money and shopping
   - id: passwords
-    title: 4. Passwords
-    duration: About 20 minutes, longer if many passwords need changing.
+    title: Browsers and passwords
   - id: devices
-    title: 5. Devices
-    duration: About 10 minutes per device.
-  - id: russian
-    title: 6. Russian services
-    duration: About 30 minutes.
+    title: Devices
 
 callouts:
   passkey:
@@ -65,9 +71,9 @@ before_start:
 
     Some causes are less obvious. An old phone number that still receives codes has been given to someone else. An account is still open on a device that was sold or belongs to someone else. A phone or browser hasn't been updated for a long time, or an unneeded extension can see everything typed on websites.
 
-    - Start with Google and Apple: they are used to recover the other accounts.
+    - Start with your main accounts (Google, Apple, email): they are used to recover everything else.
     - Menus may differ slightly. If something is missing or unclear, skip the step and ask someone who knows about these things.
-    - Open this page in Chrome, not inside a messaging app.
+    - Open this page in your browser, not inside a messaging app.
     - This is just a text guide: the page isn't connected to your accounts and changes nothing in them. The ticks are only for your convenience and may disappear over time.
 
 scam_rules:
@@ -85,8 +91,4 @@ scam_rules:
 
 incident_response:
   title: If you see a sign-in that isn't yours
-  body: End that session in the device list, then change the account's password. Check that the recovery phone and email haven't been changed. If money may be involved, call your bank first on the number on your card. In the UK, 159 connects you to many banks.
-
-repeat_check:
-  title: The repeat check
-  body: Set a reminder on your phone for every six months. Next time, choose "Repeat check" at the top of the page.
+  body: End that session in the device list, then change the account's password. Check that the recovery phone and email haven't been changed. If money may be involved, call your bank first on the number on your card (for example, 159 connects you to many banks in the UK).

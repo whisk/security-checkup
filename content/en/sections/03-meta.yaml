@@ -1,0 +1,48 @@
+id: meta
+last_verified: 2026-12-24
+title: Instagram and Facebook
+intro: Settings for both apps are in the Accounts Center. If it shows only one of your accounts, do the steps in each app separately.
+
+steps:
+  - id: m-check
+    title: Go through Security Checkup on Facebook
+    body: |-
+      Facebook reviews your protection and suggests what to fix.
+      **What it covers:** usually the password, two-factor authentication and login alerts.
+      **What else you need:** for Instagram, do the steps below, as this checkup is for Facebook only.
+    path: Accounts Center → Password and security → Security Checkup
+    link:
+      label: "Facebook: Security Checkup help page"
+
+  - id: m-num
+    title: Check your phone and email
+    body: These are used to recover access. They should be your current phone number and your Gmail. Remove the rest.
+    path: Settings → Accounts Center → Personal details → Contact info
+    link:
+      label: "Accounts Center: Personal details"
+
+  - id: m-dev
+    title: Check where you're logged in
+    body: Log out unknown devices. The city is approximate, so go by the model and date.
+    path: Accounts Center → Password and security → Where you're logged in
+    link:
+      label: "Accounts Center: Password and security"
+
+  - id: m-2
+    title: Turn on two-factor authentication
+    body: Signing in will also need a code. Choose an authentication app, install Google Authenticator and sign in to your Google Account in it, so the codes survive a change of phone. Do the same on other sites; where the app isn't supported, text messages are fine. If you already use texts, you can keep them.
+    path: Accounts Center → Password and security → Two-factor authentication
+    link:
+      label: "Accounts Center: Password and security"
+
+  - id: m-codes
+    title: Print or write down your backup codes
+    body: Single-use codes for when you don't have your phone. Keep them with your Google codes.
+    path: Two-factor authentication → [account] → Additional methods → Backup codes
+
+  - id: m-key
+    title: Create a passkey
+    body: Sign in with Face ID or Touch ID instead of a password.
+    path: Accounts Center → Password and security → Passkeys
+    link:
+      label: "Accounts Center: Password and security"

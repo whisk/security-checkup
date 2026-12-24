@@ -10,6 +10,7 @@
   --line: light-dark(#dcdde1, #36383e);
   --fill: light-dark(#f3f4f5, #202226);
   --acc: light-dark(#0b57a4, #8abdf5);
+  --acc-tint: light-dark(#eaf2fb, #1c2c3f);
   --onacc: light-dark(#fff, #10151c);
 }
 
@@ -44,6 +45,10 @@ body {
   max-width: 760px;
   margin: auto;
   padding: 0 max(4vw, 16px);
+}
+
+html[data-view="setup"] .in {
+  max-width: 960px;
 }
 
 section {
@@ -106,7 +111,7 @@ a {
 }
 
 /* ==========================================================================
-   Language & mode visibility
+   Language & view visibility
    ========================================================================== */
 
 html[data-l="ru"] .e,
@@ -114,11 +119,47 @@ html[data-l="en"] .r {
   display: none;
 }
 
-html[data-mode="first"] .lead-again,
-html[data-mode="again"] .lead-first,
-html[data-mode="again"] .phase-time,
-html[data-mode="again"] .step[data-repeat="false"] {
-  display: none;
+html[data-view="setup"] .checklist-only,
+html[data-view="checklist"] .setup-only {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Icons
+   ========================================================================== */
+
+.ico {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ico-chip {
+  width: 19px;
+  height: 19px;
+}
+
+.ico-toc {
+  width: 19px;
+  height: 19px;
+}
+
+.ico-sec {
+  width: 22px;
+  height: 22px;
+}
+
+.site-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ico-title {
+  width: clamp(30px, 4.5vw, 38px);
+  height: clamp(30px, 4.5vw, 38px);
 }
 
 /* ==========================================================================
@@ -129,11 +170,20 @@ header {
   padding: 20px 0 36px;
 }
 
+html[data-view="setup"] header {
+  padding-bottom: 12px;
+}
+
 .bar {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
   justify-content: space-between;
+  align-items: center;
+}
+
+.lang-seg {
+  margin-left: auto;
 }
 
 .seg {
@@ -156,8 +206,25 @@ header {
   border-color: var(--ink);
 }
 
+.checklist-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.checklist-meta #lead {
+  margin-bottom: 0;
+}
+
+.edit-btn {
+  min-height: 36px;
+  white-space: nowrap;
+}
+
 #toc {
-  margin-top: 26px;
+  margin-top: 22px;
   border-top: 1px solid var(--ink);
 }
 
@@ -179,6 +246,12 @@ header {
   color: var(--acc);
 }
 
+.toc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
 #toc b {
   font-weight: 400;
   color: var(--soft);
@@ -191,14 +264,184 @@ header {
   font-weight: 600;
 }
 
-#toc .skip {
-  color: var(--soft);
-}
-
 #total {
   margin: 14px 0 0;
   color: var(--soft);
   font-size: 15px;
+}
+
+/* ==========================================================================
+   Setup picker (devices row + service gallery/grid)
+   ========================================================================== */
+
+#picker {
+  border-top: 0;
+  padding-top: 0;
+  padding-bottom: 48px;
+}
+
+.picker-lead {
+  color: var(--soft);
+  max-width: 60ch;
+  margin-bottom: 24px;
+}
+
+.picker-block {
+  margin-top: 24px;
+}
+
+.picker-heading {
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--soft);
+  margin: 0 0 12px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: start;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.chip-device {
+  min-height: 48px;
+  padding: 8px 16px;
+  font-size: 16px;
+}
+
+.chip:hover {
+  border-color: var(--soft);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--acc);
+  background: var(--acc-tint);
+}
+
+.chip-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  flex: none;
+  margin-left: 2px;
+  position: relative;
+}
+
+.chip[aria-pressed="true"] .chip-check {
+  border-color: var(--acc);
+  background: var(--acc);
+}
+
+.chip[aria-pressed="true"] .chip-check::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 2px;
+  width: 4px;
+  height: 7.5px;
+  border: solid var(--onacc);
+  border-width: 0 1.8px 1.8px 0;
+  transform: rotate(45deg);
+}
+
+/* Mobile & tablet: horizontal scrollable gallery with next-card peek */
+.picker-gallery {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 0 12px;
+  margin: 0 calc(-1 * max(4vw, 16px));
+  padding-left: max(4vw, 16px);
+  padding-right: max(4vw, 16px);
+}
+
+.picker-card {
+  flex: 0 0 265px;
+  scroll-snap-align: start;
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.picker-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Wide desktop: multi-column card grid */
+@media (min-width: 860px) {
+  .picker-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    overflow-x: visible;
+    margin: 0;
+    padding: 0;
+  }
+
+  .picker-card {
+    flex: initial;
+  }
+}
+
+.picker-actions {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--acc);
+  color: var(--onacc);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.cta:hover {
+  opacity: 0.92;
 }
 
 /* ==========================================================================
@@ -231,10 +474,6 @@ dd {
   font-size: 18px;
 }
 
-.repeat-heading {
-  margin-top: 30px;
-}
-
 /* ==========================================================================
    Checklist phases, accordions & steps
    ========================================================================== */
@@ -250,7 +489,7 @@ details {
 
 summary {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   align-items: center;
   min-height: 54px;
   font-size: 20px;
@@ -260,6 +499,10 @@ summary {
 
 summary::-webkit-details-marker {
   display: none;
+}
+
+.sec-title {
+  min-width: 0;
 }
 
 summary b {

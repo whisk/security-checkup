@@ -15,7 +15,7 @@ steps:
 
   - id: a-num
     title: Check two-factor authentication and your number
-    body: "It is almost certainly on already. Check the trusted numbers, which receive your codes: you want your UK number and a close relative's, in case you lose your phone. Add new ones first, then remove old ones."
+    body: "It is almost certainly on already. Check the trusted numbers, which receive your codes: you want your current phone number and a close relative's, in case you lose your phone. Add new ones first, then remove old ones."
     path: Settings → [your name] → Sign-In & Security → Two-Factor Authentication
 
   - id: a-dev

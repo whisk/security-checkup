@@ -4,15 +4,15 @@ Bilingual (`ru` default, `en` secondary) personal security checkup built from YA
 
 ## Repository layout
 
-- `content/ru/site.yaml`, `content/en/site.yaml` — UI strings, `phases`, `callouts`, intro, scam rules, and footer copy.
-- `content/ru/sections/NN-<id>.yaml`, `content/en/sections/NN-<id>.yaml` — Individual checklist sections (one collapsible card per file). Filename sort order determines both TOC order and section order within a phase.
-- `src/` — Static template, CSS, and client-side state (`template.html`, `styles.css`, `app.js`).
+- `content/ru/site.yaml`, `content/en/site.yaml` — UI strings, `picker` groups/defaults, `phases`, `callouts`, intro, scam rules, and footer copy.
+- `content/ru/sections/NN-<id>.yaml`, `content/en/sections/NN-<id>.yaml` — Individual checklist sections (one collapsible card per file). Filename sort order determines section order within each phase (and TOC order follows phase order).
+- `src/` — Static template, CSS, client-side state (`template.html`, `styles.css`, `app.js`), and bundled SVG icons (`src/icons/<id>.svg`).
 - `scripts/build.mjs` — Validator and HTML generator.
 - `dist/` — Built output (regenerated via `npm run build`; do not hand-edit).
 
 ## Content & schema rules
 
-- **Russian (`ru`) is the default and source of truth.** Structural fields (`phase`, `repeat`, `start_here`, `optional`, `callout`, `link.url`) live in `content/ru/sections/*.yaml`; `en` inherits them unless overridden with a different `link.url` (conflicting structural flags in `en` fail the build).
+- **Russian (`ru`) is the default and source of truth.** Structural fields (`phase`, `kind`, `always_included`, `picker_group`, `minutes`, `icon`, `start_here`, `optional`, `callout`, `devices`, `link.url`) live in `content/ru/sections/*.yaml`; `en` inherits them unless overridden with a different `link.url` (conflicting structural flags in `en` fail the build).
 - **File parity is required.** Every section file in `content/ru/sections/` must have a matching filename in `content/en/sections/` (missing `en` files fail the build).
 - **Fallback behavior.** Missing paragraphs, lines, fields, or steps inside an existing `en` file fall back to `ru` with a build warning (exit code `0`).
 - **Preserve IDs.** Client progress is stored in `localStorage` by section `id` and step `id`. Never rename existing section or step IDs when renumbering files. Use a unique short prefix for each new section's step IDs.

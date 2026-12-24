@@ -1,0 +1,33 @@
+id: paypal
+last_verified: 2026-12-24
+title: PayPal
+intro: Linked directly to your bank accounts and cards. A compromised PayPal account lets someone spend from them without needing the card details.
+
+steps:
+  - id: pp-num
+    title: Check your email, phone and active logins
+    body: Keep only your current Gmail and phone number. Under active logins, sign out of any unknown or old devices.
+    path: Settings → Security
+    link:
+      label: "PayPal: Security"
+
+  - id: pp-2
+    title: Turn on 2-step verification
+    body: Open PayPal in a web browser (this setting is usually not available in the mobile app). Choose an authenticator app and add the account to Google Authenticator.
+    path: Settings → Security → 2-step verification
+    link:
+      label: "PayPal: Security"
+
+  - id: pp-key
+    title: Create a passkey
+    body: Sign in with Face ID or Touch ID instead of a password. You can also remove old passkeys here.
+    path: Settings → Security → Passkeys
+    link:
+      label: "PayPal: Security"
+
+  - id: pp-pay
+    title: Review automatic payments and saved cards
+    body: Cancel subscriptions and pre-approved payments for shops you no longer use, and remove old bank cards.
+    path: Settings → Payments → Automatic payments
+    link:
+      label: "PayPal: Automatic payments"

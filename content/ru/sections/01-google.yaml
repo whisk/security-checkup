@@ -1,12 +1,13 @@
 id: google
 last_verified: 2026-12-24
 phase: accounts
+picker_group: accounts
+minutes: 10
 title: Google
 intro: "Самый важный аккаунт: здесь ваши пароли и почта, через которую сбрасывают пароли на других сайтах."
 
 steps:
   - id: g-check
-    repeat: true
     start_here: true
     title: Пройдите Security Checkup (проверка безопасности)
     body: |-
@@ -18,16 +19,14 @@ steps:
       url: https://myaccount.google.com/security-checkup
 
   - id: g-num
-    repeat: true
     title: Проверьте телефон и почту для восстановления
-    body: Сюда придёт код, если вы забудете пароль. Оставьте только нынешний британский номер, а почту укажите другую, например iCloud Mail. Новый номер заработает примерно через 7 дней.
+    body: Сюда придёт код, если вы забудете пароль. Оставьте только актуальный номер телефона, а почту укажите другую, например iCloud Mail. Новый номер заработает примерно через 7 дней.
     path: Аккаунт Google → Безопасность и вход → Вход в Google
     link:
       label: "Google: безопасность и вход"
       url: https://myaccount.google.com/security
 
   - id: g-key
-    repeat: false
     optional: true
     title: Создайте passkey (ключ доступа)
     body: "Passkey означает вход по Face ID или Touch ID вместо пароля. Сохраните его в приложении Apple «Пароли», а не в Google: иначе ключ от аккаунта окажется внутри самого аккаунта."
@@ -37,7 +36,6 @@ steps:
       url: https://myaccount.google.com/signinoptions/passkeys
 
   - id: g-2
-    repeat: false
     title: Включите двухэтапную аутентификацию (2-Step Verification)
     body: "Одного пароля для входа станет мало: Google спросит на вашем телефоне, вы ли это. Нажимайте «Да», только если входите сами. Если запрос пришёл сам по себе, нажмите «Нет» и смените пароль."
     path: Аккаунт Google → Безопасность и вход → Двухэтапная аутентификация
@@ -46,7 +44,6 @@ steps:
       url: https://myaccount.google.com/signinoptions/two-step-verification
 
   - id: g-codes
-    repeat: false
     title: Распечатайте или запишите резервные коды (backup codes)
     body: Это одноразовые коды для входа, если телефон потерян или сломан. Они на той же странице, в разделе «Резервные коды». Храните лист дома с документами, а не только в телефоне.
     link:
@@ -54,7 +51,6 @@ steps:
       url: https://myaccount.google.com/signinoptions/two-step-verification
 
   - id: g-help
-    repeat: true
     title: Добавьте доверенного человека для восстановления доступа (recovery contact)
     body: "Это близкий человек с аккаунтом Google, который подтвердит, что вы это вы, если вы потеряете доступ. Ваших писем и паролей он не увидит. Предупредите его: запрос нужно принять за 7 дней."
     path: Безопасность и вход → Контакты для восстановления доступа

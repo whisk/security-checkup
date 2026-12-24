@@ -1,0 +1,19 @@
+id: keepass
+last_verified: 2026-12-24
+title: KeePass
+intro: For anyone who wants a copy kept apart from Google. This is a copy of your codes sheet in an encrypted file.
+
+steps:
+  - id: p-kee
+    title: Set up a KeePass database
+    body: This is an encrypted file of passwords. KeePassXC opens it on a Mac, KeePassium on iPhone and iPad. Create it in iCloud Drive and keep a copy on the Mac itself.
+    link:
+      label: Download KeePassXC for Mac
+
+  - id: p-master
+    title: Write down the database's master password
+    body: Use four or five random words. If you forget them, nobody can open the file. Keep the note apart from your codes sheet.
+
+  - id: p-fillkee
+    title: Save the essentials in the database
+    body: Everything on your codes sheet. Check now and then that the database opens and the entries are up to date.
