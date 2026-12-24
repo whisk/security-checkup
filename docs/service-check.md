@@ -19,6 +19,7 @@ Stay focused on factual accuracy, schema correctness, and build verification. Do
      - Current high-value security controls (e.g. 2FA / TOTP, passkeys, active sessions/devices, recovery phone/email, trusted contacts, app lock / anti-theft, saved cards / automatic payments).
      - Exact current UI navigation paths.
      - Direct official links (`https://...`).
+   - You can cross-check 2FA and passkey support in community directories such as [2FA Directory](https://2fa.directory/) and [Passkeys Directory](https://passkeys.directory/) (see [similar-projects.md](similar-projects.md) for more external references), but always confirm exact menu paths and URLs against official vendor documentation.
    - Run an HTTP check (`curl -sSIL --max-time 10 -o /dev/null -w '%{http_code} %{url_effective}\n' <url>`) on every `link.url` you plan to include.
    - **Never invent or guess menu paths** when official docs are unclear or unavailable. Omit uncertain paths or note them in your final summary for manual confirmation.
 
