@@ -8,8 +8,7 @@ intro: Пароли и синхронизация общие для всех у�
 
 steps:
   - id: c-chrome
-    start_here: true
-    title: Запустите Safety Check (проверка безопасности)
+    title: Safety Check (проверка безопасности)
     body: |-
       Chrome сам найдёт, что нужно исправить.
       **Что охватывает:** обновления браузера, утёкшие пароли и (на компьютере) опасные расширения.
@@ -19,13 +18,13 @@ steps:
   - id: c-ext
     devices: [mac]
     subheading: Chrome на Mac
-    title: Удалите лишние расширения (extensions)
+    title: Extensions (расширения)
     body: Многие расширения видят содержимое страниц, включая то, что вы вводите. Оставьте только те, которыми пользуетесь.
     path: Chrome → ⋮ → Расширения → Управление расширениями
 
   - id: p-fill
     devices: [iphone, ipad]
     subheading: Chrome на iPhone и iPad
-    title: Включите пароли Google на iPhone и iPad
+    title: Пароли Google на iPhone и iPad
     body: Менеджер паролей (password manager) сам придумывает и подставляет пароли. Установите Chrome, войдите в Google и сохраняйте новые пароли туда. Те, что уже есть у Apple, пусть остаются.
     path: Настройки → Основные → Автозаполнение и пароли → Chrome

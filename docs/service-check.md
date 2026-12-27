@@ -26,8 +26,11 @@ Stay focused on factual accuracy, schema correctness, and build verification. Do
 3. **Create the section files**
    - Choose the next appropriate filename `NN-<id>.yaml` (if renumbering existing files to keep TOC order aligned with phases, **never** change existing `id` or step `id` values).
    - Pick a unique step `id` prefix that does not collide with any existing step `id`.
-   - Write the full Russian section in `content/ru/sections/NN-<id>.yaml` with `last_verified: YYYY-MM-DD` (today's date), `phase`, `picker_group` (or `kind: device` / `always_included: true`), `minutes`, and optional step-level `devices: [...]`.
-   - Add a matching bundled `24×24` SVG icon in `src/icons/<id>.svg` (or reference an existing icon via `icon: <name>`).
+   - Write the full Russian section in `content/ru/sections/NN-<id>.yaml` with `last_verified: YYYY-MM-DD` (today's date), `phase`, `picker_group` (or `kind: device` / `always_included: true`), `minutes`, optional step-level `devices: [...]`, and optional `branch: checkup | manual` + `fork: { to_manual, default_name }` when offering a built-in Checkup vs. manual steps (see [design-notes.md](design-notes.md)). Use verb-free noun/feature titles on all steps.
+   - **Icons (never hand-draw):**
+     - Place authentic, unmodified service/brand icons in `src/icons/services/<id>.svg` (preferred; must include a `viewBox` so it scales cleanly) or `src/icons/services/<id>.png` (transparent background, if SVG is unavailable). Keep open UI/device icons separately in `src/icons/ui/<id>.svg` (e.g. Lucide, ISC).
+     - Source priority: official site / brand kit / upstream repo (checking license/terms) → openly licensed catalogs/packs usable for non-commercial projects (e.g. Wikimedia Commons, Simple Icons, 2FA Directory, `svgl`, `browser-logos`, Trace Logo's) → if no authentic icon is available, skip cleanly (set `icon: none` or omit the file; the build skips missing icons without failing).
+     - Do **not** edit downloaded service icon files. Configure dark-mode contrast or corner rounding purely in `src/icons/manifest.json` (`darkMode: "invert"` for monochrome black marks, `darkMode: "backdrop"` for dark+color marks, `rounded: true` for full-bleed square tiles), and document the exact source URL, license/terms, and retrieval date in both `src/icons/manifest.json` and `src/icons/SOURCES.md`.
    - For English (`content/en/sections/NN-<id>.yaml`):
      - **Default:** create a minimal stub file containing only `id: <id>` (omitting `last_verified`), relying on `scripts/build.mjs`'s `ru` fallback with build warnings.
      - **If full English translation is requested:** write the full English section and set `last_verified: YYYY-MM-DD` after verifying English UI labels.

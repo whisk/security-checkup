@@ -5,21 +5,21 @@ intro: Regular chats are stored in the cloud, so anyone who signs in can read th
 
 steps:
   - id: t-num
-    title: Check the account's number
+    title: Account phone number
     body: If it is an old number, change it while you still have access. Chats and contacts are kept.
     path: Settings → your phone number → Change Number
 
   - id: t-dev
-    title: Check active sessions
+    title: Active sessions
     body: This shows where your Telegram is open. End any session you don't recognise. If unsure, end all but the current one.
     path: Settings → Devices
 
   - id: t-2
-    title: Set a cloud password
+    title: Cloud password
     body: "You'll need it along with the code when signing in. Use four random words, write them down and add your Gmail: without an email, a forgotten password is almost impossible to recover."
     path: Settings → Privacy and Security → Two-Step Verification
 
   - id: t-key
-    title: Create a passkey
+    title: Passkey
     body: Lets you sign in with Face ID, without a text code. If it is missing, update the app.
     path: Settings → Privacy and Security → Passkeys

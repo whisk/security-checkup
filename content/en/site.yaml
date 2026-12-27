@@ -4,20 +4,24 @@ title: Information security checklist
 ui:
   lang_group_label: Language
   toc_label: Contents
+  progress_label: Checkup progress
   lead: "{time}. You can do it in parts."
   language_name: English
   badges:
-    start_here: start here
     optional: optional
   status:
-    progress: "{done} of {total}"
-    optional: optional
-    total: "{done} of {total} completed"
+    progress: "{done} / {total}"
+    total: "Completed {done} · Skipped {skipped} · Remaining {remaining}"
+    caption_default: Click a slot to jump to any step
     time_minutes: About {m} min
     time_hours: About {h} hr
     time_hours_minutes: About {h} hr {m} min
   actions:
     edit_selection: Edit services & devices
+    done: Done
+    skip: Skip
+    manual_instead: Do manually step by step
+    back_to: "← Back to {name}"
     reset: Clear ticks
     reset_confirm: Press again to clear
 

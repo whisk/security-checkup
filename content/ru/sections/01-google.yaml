@@ -1,57 +1,71 @@
 id: google
-last_verified: 2026-12-24
+last_verified: 2026-12-27
 phase: accounts
 picker_group: accounts
 minutes: 10
 title: Google
 intro: "Самый важный аккаунт: здесь ваши пароли и почта, через которую сбрасывают пароли на других сайтах."
+fork:
+  to_manual: Настроить вручную по шагам
 
 steps:
   - id: g-check
-    start_here: true
-    title: Пройдите Security Checkup (проверка безопасности)
+    branch: checkup
+    title: Security Checkup (проверка безопасности)
     body: |-
       Google сам находит слабые места и предлагает их исправить.
-      **Что охватывает:** устройства, где выполнен вход, недавние события, способы восстановления и приложения с доступом к аккаунту. Всё незнакомое и ненужное отключите.
+      **Что охватывает:** устройства, где выполнен вход, недавние события, способы восстановления, двухэтапную аутентификацию и приложения с доступом к аккаунту. Всё незнакомое и ненужное отключите.
       **Что ещё нужно:** резервные коды и контакт для восстановления, шаги ниже.
     link:
       label: "Google: проверка безопасности"
       url: https://myaccount.google.com/security-checkup
 
+  - id: g-dev
+    branch: manual
+    title: Устройства и подключённые приложения
+    body: Выйдите на старых и незнакомых устройствах. Затем в разделе сторонних приложений и сервисов отключите всё, чем больше не пользуетесь.
+    path: Аккаунт Google → Безопасность и вход → Ваши устройства
+    link:
+      label: "Google: ваши устройства"
+      url: https://myaccount.google.com/device-activity
+
   - id: g-num
-    title: Проверьте телефон и почту для восстановления
+    branch: manual
+    title: Телефон и почта для восстановления
     body: Сюда придёт код, если вы забудете пароль. Оставьте только актуальный номер телефона, а почту укажите другую, например iCloud Mail. Новый номер заработает примерно через 7 дней.
     path: Аккаунт Google → Безопасность и вход → Вход в Google
     link:
       label: "Google: безопасность и вход"
       url: https://myaccount.google.com/security
 
-  - id: g-key
-    optional: true
-    title: Создайте passkey (ключ доступа)
-    body: "Passkey означает вход по Face ID или Touch ID вместо пароля. Сохраните его в приложении Apple «Пароли», а не в Google: иначе ключ от аккаунта окажется внутри самого аккаунта."
-    callout: passkey
-    link:
-      label: "Google: passkeys (ключи доступа)"
-      url: https://myaccount.google.com/signinoptions/passkeys
-
   - id: g-2
-    title: Включите двухэтапную аутентификацию (2-Step Verification)
+    branch: manual
+    title: 2-Step Verification (двухэтапная аутентификация)
     body: "Одного пароля для входа станет мало: Google спросит на вашем телефоне, вы ли это. Нажимайте «Да», только если входите сами. Если запрос пришёл сам по себе, нажмите «Нет» и смените пароль."
     path: Аккаунт Google → Безопасность и вход → Двухэтапная аутентификация
     link:
       label: "Google: двухэтапная аутентификация"
       url: https://myaccount.google.com/signinoptions/two-step-verification
 
+  - id: g-key
+    branch: manual
+    optional: true
+    title: Passkey (ключ доступа)
+    body: "Passkey означает вход по Face ID или Touch ID вместо пароля. Сохраните его в приложении Apple «Пароли», а не в Google: иначе ключ от аккаунта окажется внутри самого аккаунта."
+    callout: passkey
+    link:
+      label: "Google: passkeys (ключи доступа)"
+      url: https://myaccount.google.com/signinoptions/passkeys
+
   - id: g-codes
-    title: Распечатайте или запишите резервные коды (backup codes)
+    title: Backup codes (резервные коды)
     body: Это одноразовые коды для входа, если телефон потерян или сломан. Они на той же странице, в разделе «Резервные коды». Храните лист дома с документами, а не только в телефоне.
     link:
       label: "Google: двухэтапная аутентификация, раздел «Резервные коды»"
       url: https://myaccount.google.com/signinoptions/two-step-verification
 
   - id: g-help
-    title: Добавьте доверенного человека для восстановления доступа (recovery contact)
+    title: Recovery contact (доверенный контакт)
     body: "Это близкий человек с аккаунтом Google, который подтвердит, что вы это вы, если вы потеряете доступ. Ваших писем и паролей он не увидит. Предупредите его: запрос нужно принять за 7 дней."
     path: Безопасность и вход → Контакты для восстановления доступа
     link:

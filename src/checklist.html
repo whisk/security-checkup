@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru" data-l="ru" data-page="checklist">
+<head>
+  <meta charset="utf-8">
+  <title>{{TITLE}}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem('family-check-v1'));
+      var p = new URLSearchParams(location.search);
+      var l = p.get('lang') || (s && s.lang);
+      if (l === 'ru' || l === 'en') { document.documentElement.dataset.l = l; document.documentElement.lang = l; }
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+{{SVG_SPRITE}}
+  <div class="in">
+{{HEADER}}
+{{PROGRESS_BAR}}
+{{BEFORE_START}}
+{{MAIN}}
+{{SCAM_RULES}}
+{{FOOTER}}
+  </div>
+  <script id="ui-strings" type="application/json">{{UI_STRINGS}}</script>
+  <script src="./app.js" defer></script>
+</body>
+</html>

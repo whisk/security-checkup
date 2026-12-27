@@ -5,25 +5,25 @@ intro: Shopping, saved cards and WB Wallet. Sign-in is tied to your phone number
 
 steps:
   - id: wb-num
-    title: Check your phone number and email
+    title: Phone number and email
     body: Make sure your current Russian (+7) number is listed and keep the SIM active. If there is an email field, add your Gmail.
     path: Profile → Personal details
     link:
       label: "Wildberries: Account"
 
   - id: wb-dev
-    title: Check active sessions
+    title: Active sessions
     body: End sign-ins you don't recognise. If unsure, choose "Завершить все сеансы" (End all sessions) and sign in again on your own devices.
     path: Profile → Settings → Active sessions
     link:
       label: "Wildberries: Account"
 
   - id: wb-cards
-    title: Check saved cards and WB Wallet
+    title: Saved cards and WB Wallet
     body: Remove any bank cards you no longer use.
     path: Profile → Wallet
 
   - id: wb-pin
-    title: Turn on a PIN or biometrics in the app
+    title: PIN or biometrics in the app
     body: Asks for a PIN, Face ID or Touch ID when opening the app or placing an order, so no one can order from your phone by accident or without permission.
     path: Profile → Settings → Security

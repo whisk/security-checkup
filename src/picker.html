@@ -1,24 +1,18 @@
 <!DOCTYPE html>
-<html lang="ru" data-l="ru" data-view="setup">
+<html lang="ru" data-l="ru" data-page="picker">
 <head>
   <meta charset="utf-8">
   <title>{{TITLE}}</title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <script>
     try {
+      if (location.hash.length > 1) {
+        location.replace('./checklist.html' + location.search + location.hash);
+      }
       var s = JSON.parse(localStorage.getItem('family-check-v1'));
       var p = new URLSearchParams(location.search);
       var l = p.get('lang') || (s && s.lang);
       if (l === 'ru' || l === 'en') { document.documentElement.dataset.l = l; document.documentElement.lang = l; }
-      var d = s && s.done;
-      var hasLegacy = d && (
-        (d.first && Object.values(d.first).some(Boolean)) ||
-        (!d.first && Object.values(d).some(Boolean)) ||
-        Object.keys(s.skip || {}).length > 0
-      );
-      if ((s && s.setupDone) || hasLegacy || location.hash.length > 1) {
-        document.documentElement.dataset.view = 'checklist';
-      }
     } catch (e) {}
   </script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&display=swap">
@@ -29,10 +23,6 @@
   <div class="in">
 {{HEADER}}
 {{PICKER}}
-{{BEFORE_START}}
-{{MAIN}}
-{{SCAM_RULES}}
-{{FOOTER}}
   </div>
   <script id="ui-strings" type="application/json">{{UI_STRINGS}}</script>
   <script src="./app.js" defer></script>

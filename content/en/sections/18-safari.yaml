@@ -6,22 +6,22 @@ intro: If you use Safari on iPhone, iPad or Mac.
 steps:
   - id: sf-ios-warn
     subheading: Safari on iPhone and iPad
-    title: Turn on Fraudulent Website Warning
+    title: Fraudulent Website Warning
     body: Safari warns you before opening a known fake or phishing site.
     path: Settings → Apps → Safari → Fraudulent Website Warning
 
   - id: sf-ios-ext
-    title: Review extensions
+    title: Extensions
     body: Switch off any extensions you don't recognise or use. For the ones you keep, limit website access if they don't need it everywhere.
     path: Settings → Apps → Safari → Extensions
 
   - id: sf-mac-warn
     subheading: Safari on Mac
-    title: Turn on Fraudulent Website Warning
+    title: Fraudulent Website Warning
     body: Tick "Warn when visiting a fraudulent website". While there, it's also useful to tick the warning for insecure (HTTP) connections.
     path: Safari → Settings → Security
 
   - id: sf-mac-ext
-    title: Remove unused extensions
+    title: Extensions
     body: Extensions can read the contents of pages you open. Untick and uninstall any you don't use.
     path: Safari → Settings → Extensions

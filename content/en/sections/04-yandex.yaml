@@ -5,7 +5,7 @@ intro: Mail, Disk, Taxi and saved cards. Other accounts may also be registered t
 
 steps:
   - id: y-num
-    title: Check your main phone number
+    title: Main phone number
     body: |-
       A Russian or international number is fine, as long as it's yours and gets texts. Use and top up a Russian SIM now and then so it isn't cut off. If you can't access the old number, turn on "Не могу принять смс" (Can't receive SMS) and stay signed in: the change takes 14 days.
     path: Yandex ID → Phones → icon next to the number → Change → Replace everywhere
@@ -13,28 +13,28 @@ steps:
       label: "Yandex ID: Phones"
 
   - id: y-mail
-    title: Check your backup email
+    title: Backup email
     body: Enter your Gmail. It helps you get back in if you can't use your phone number.
     path: Yandex ID → Security → Recovery methods
     link:
       label: "Yandex ID: Security"
 
   - id: y-dev
-    title: Check devices and access
+    title: Devices and access
     body: Disconnect devices you don't know. If unsure, choose "Выйти везде" (Sign out everywhere) and sign in again on your own. Then, under "Доступ к вашим данным" (Access to your data), remove services you don't use.
     path: Yandex ID → Security → Devices → Device list
     link:
       label: "Yandex ID: Device list"
 
   - id: y-2
-    title: Turn on password plus one-time password (two-factor authentication)
+    title: Password and one-time password (2FA)
     body: Choose "Пароль + одноразовый пароль" (Password + one-time password) and add the account to Google Authenticator. If that doesn't work, the Yandex ID (Key) app or "Пароль + смс" (Password + SMS) is fine. If mail stops arriving on your iPhone, create a separate password for it under "Пароли приложений" (App passwords).
     path: Yandex ID → Security → Sign-in method
     link:
       label: "Yandex ID: Security"
 
   - id: y-key
-    title: Turn on face or fingerprint sign-in (passkey)
+    title: Face or fingerprint sign-in (passkey)
     body: Sign in with Face ID or Touch ID instead of a password. Yandex sets it up separately for each browser and device.
     path: Yandex ID → Security → Sign-in method → Sign in with face or fingerprint
     link:

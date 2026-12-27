@@ -9,7 +9,7 @@ intro: Для тех, кто хочет хранить копию отдельн
 steps:
   - id: p-kee
     optional: true
-    title: Создайте базу KeePass
+    title: База KeePass
     body: Это зашифрованный файл с паролями. На Mac его открывает KeePassXC, на iPhone и iPad KeePassium. Создайте файл в iCloud Drive, а копию держите на самом Mac.
     link:
       label: Скачать KeePassXC для Mac
@@ -17,10 +17,10 @@ steps:
 
   - id: p-master
     optional: true
-    title: Запишите главный пароль базы
+    title: Главный пароль базы
     body: Возьмите четыре-пять случайных слов. Если их забыть, файл не откроет никто. Храните запись отдельно от листа с кодами.
 
   - id: p-fillkee
     optional: true
-    title: Сохраните в базе самое важное
+    title: Записи в базе
     body: Всё то же, что на листе с кодами. Иногда проверяйте, что база открывается и записи не устарели.

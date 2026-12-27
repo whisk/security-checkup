@@ -4,21 +4,21 @@ title: Mac
 
 steps:
   - id: c-up
-    title: Update macOS and turn on automatic updates
+    title: macOS updates and automatic updates
     body: Click ⓘ next to automatic updates and switch everything on.
     path: System Settings → General → Software Update
 
   - id: c-share
-    title: Check sharing
+    title: Sharing
     body: Sharing lets others connect to the computer over the network. At home you rarely need it, so turn it all off. Keep only what you use.
     path: System Settings → General → Sharing
 
   - id: c-fw
-    title: Turn on the firewall
+    title: Firewall
     body: It blocks unwanted incoming connections. Everyday browsing isn't affected.
     path: System Settings → Network → Firewall
 
   - id: c-fv
-    title: Turn on disk encryption (FileVault)
+    title: FileVault (disk encryption)
     body: If your Mac is lost or stolen, no one can read the files on the drive without your password.
     path: System Settings → Privacy & Security → FileVault

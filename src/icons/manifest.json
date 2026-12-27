@@ -1,0 +1,179 @@
+{
+  "ui": {
+    "shield": {
+      "file": "ui/shield.svg",
+      "upstream": "Lucide (shield-check)",
+      "source_url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/shield-check.svg",
+      "license": "ISC",
+      "retrieved": "2026-12-27"
+    },
+    "passwords": {
+      "file": "ui/passwords.svg",
+      "upstream": "Lucide (key-round)",
+      "source_url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/key-round.svg",
+      "license": "ISC",
+      "retrieved": "2026-12-27"
+    },
+    "iphone": {
+      "file": "ui/iphone.svg",
+      "upstream": "Lucide (smartphone)",
+      "source_url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/smartphone.svg",
+      "license": "ISC",
+      "retrieved": "2026-12-27"
+    },
+    "ipad": {
+      "file": "ui/ipad.svg",
+      "upstream": "Lucide (tablet)",
+      "source_url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/tablet.svg",
+      "license": "ISC",
+      "retrieved": "2026-12-27"
+    },
+    "mac": {
+      "file": "ui/mac.svg",
+      "upstream": "Lucide (laptop)",
+      "source_url": "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/laptop.svg",
+      "license": "ISC",
+      "retrieved": "2026-12-27"
+    }
+  },
+  "services": {
+    "google": {
+      "file": "services/google.svg",
+      "upstream": "Wikimedia Commons (File:Google \"G\" logo.svg)",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg",
+      "license": "Public domain (PD-textlogo) / Trademark of Google LLC",
+      "retrieved": "2026-12-27"
+    },
+    "apple": {
+      "file": "services/apple.svg",
+      "upstream": "Simple Icons (apple.svg)",
+      "source_url": "https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/apple.svg",
+      "license": "CC0-1.0 / Trademark of Apple Inc.",
+      "darkMode": "invert",
+      "retrieved": "2026-12-27"
+    },
+    "meta": {
+      "file": "services/meta.svg",
+      "upstream": "svgl (pheralb/svgl, meta.svg)",
+      "source_url": "https://raw.githubusercontent.com/pheralb/svgl/main/static/library/meta.svg",
+      "license": "MIT / Trademark of Meta Platforms, Inc.",
+      "retrieved": "2026-12-27"
+    },
+    "yandex": {
+      "file": "services/yandex.png",
+      "upstream": "Yandex official site (ya.ru shortcut icon)",
+      "source_url": "https://yastatic.net/s3/home-static/_/nova3/Bbcs5LWW2.png",
+      "license": "Trademark of Yandex (nominative referential use)",
+      "retrieved": "2026-12-27"
+    },
+    "gosuslugi": {
+      "file": "services/gosuslugi.svg",
+      "upstream": "2FA Directory (2factorauth/twofactorauth, gosuslugi.ru.svg)",
+      "source_url": "https://raw.githubusercontent.com/2factorauth/twofactorauth/master/img/g/gosuslugi.ru.svg",
+      "license": "MIT / Brand mark of Gosuslugi",
+      "retrieved": "2026-12-27"
+    },
+    "whatsapp": {
+      "file": "services/whatsapp.svg",
+      "upstream": "Wikimedia Commons (File:WhatsApp.svg)",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg",
+      "license": "Public domain (PD-shape) / Trademark of WhatsApp LLC",
+      "retrieved": "2026-12-27"
+    },
+    "telegram": {
+      "file": "services/telegram.svg",
+      "upstream": "Telegram official website (telegram.org)",
+      "source_url": "https://telegram.org/img/t_logo.svg",
+      "license": "Trademark of Telegram FZ-LLC (nominative referential use)",
+      "retrieved": "2026-12-27"
+    },
+    "vk": {
+      "file": "services/vk.svg",
+      "upstream": "Wikimedia Commons (File:VK Compact Logo (2021-present).svg)",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/VK_Compact_Logo_%282021-present%29.svg",
+      "license": "Public domain (PD-textlogo) / Trademark of VK",
+      "retrieved": "2026-12-27"
+    },
+    "linkedin": {
+      "file": "services/linkedin.svg",
+      "upstream": "Wikimedia Commons (File:LinkedIn icon.svg)",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/81/LinkedIn_icon.svg",
+      "license": "Public domain (PD-textlogo) / Trademark of LinkedIn Corporation",
+      "retrieved": "2026-12-27"
+    },
+    "revolut": {
+      "file": "services/revolut.svg",
+      "upstream": "Simple Icons (revolut.svg)",
+      "source_url": "https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/revolut.svg",
+      "license": "CC0-1.0 / Trademark of Revolut Ltd",
+      "darkMode": "invert",
+      "retrieved": "2026-12-27"
+    },
+    "monzo": {
+      "file": "services/monzo.svg",
+      "upstream": "Monzo official website (monzo.com favicon SVG)",
+      "source_url": "https://static-assets.monzo.com/monzo-com/2b98fb071c605393ddc727f17fbf3509f3c41022/_next/static/media/favicon.4c6ebc6f.svg",
+      "license": "Trademark of Monzo Bank Limited (nominative referential use)",
+      "retrieved": "2026-12-27"
+    },
+    "paypal": {
+      "file": "services/paypal.svg",
+      "upstream": "Wikimedia Commons (File:PayPal 2024 (Icon).svg)",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/PayPal_2024_%28Icon%29.svg",
+      "license": "Public domain (PD-textlogo) / Trademark of PayPal, Inc.",
+      "retrieved": "2026-12-27"
+    },
+    "amazon": {
+      "file": "services/amazon.svg",
+      "upstream": "Wikimedia Commons (File:Amazon icon.svg)",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Amazon_icon.svg",
+      "license": "Public domain (PD-textlogo) / Trademark of Amazon.com, Inc.",
+      "darkMode": "backdrop",
+      "retrieved": "2026-12-27"
+    },
+    "ozon": {
+      "file": "services/ozon.svg",
+      "upstream": "Trace Logo's open catalog (ozon.svg)",
+      "source_url": "https://trace-logos.ru/assets/logos/svgs/ozon.svg",
+      "license": "Trace Logo's Terms (personal/non-commercial allowed) / Trademark of Ozon",
+      "rounded": true,
+      "retrieved": "2026-12-27"
+    },
+    "wildberries": {
+      "file": "services/wildberries.svg",
+      "upstream": "Trace Logo's open catalog (wildberries.svg)",
+      "source_url": "https://trace-logos.ru/assets/logos/svgs/wildberries.svg",
+      "license": "Trace Logo's Terms (personal/non-commercial allowed) / Trademark of Wildberries",
+      "rounded": true,
+      "retrieved": "2026-12-27"
+    },
+    "chrome": {
+      "file": "services/chrome.svg",
+      "upstream": "Wikimedia Commons (File:Google Chrome icon (February 2022).svg)",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Google_Chrome_icon_%28February_2022%29.svg",
+      "license": "Public domain (PD-shape) / Trademark of Google LLC",
+      "retrieved": "2026-12-27"
+    },
+    "safari": {
+      "file": "services/safari.svg",
+      "upstream": "Browser Logos (alrra/browser-logos, safari.svg)",
+      "source_url": "https://raw.githubusercontent.com/alrra/browser-logos/main/src/safari/safari.svg",
+      "license": "MIT / Trademark of Apple Inc.",
+      "retrieved": "2026-12-27"
+    },
+    "keepass": {
+      "file": "services/keepass.svg",
+      "upstream": "KeePassXC official repository (keepassxreboot/keepassxc, keepassxc.svg)",
+      "source_url": "https://raw.githubusercontent.com/keepassxreboot/keepassxc/develop/share/icons/application/scalable/apps/keepassxc.svg",
+      "license": "LGPL-2.0 (Copyright Lorenzo Stella / KeePassXC Team)",
+      "retrieved": "2026-12-27"
+    },
+    "android": {
+      "file": "services/android.svg",
+      "upstream": "Wikimedia Commons (File:Android Robot Head 2023.svg)",
+      "source_url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Android_Robot_Head_2023.svg",
+      "license": "Public domain (PD-shape) / Trademark of Google LLC",
+      "retrieved": "2026-12-27"
+    }
+  }
+}

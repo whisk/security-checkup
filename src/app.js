@@ -2,22 +2,20 @@
   const STORAGE_KEY = 'family-check-v1';
   const DEFAULT_LANG = 'ru';
   const VALID_LANGS = new Set(['ru', 'en']);
+  const VALID_STATES = new Set(['done', 'skipped']);
 
   const root = document.documentElement;
+  const page = root.dataset.page || 'checklist';
   const byId = (id) => document.getElementById(id);
   const uiStrings = JSON.parse(byId('ui-strings').textContent);
   const defaultsConfig = uiStrings.defaults || { services: [], device_couplings: {} };
+  const catalog = uiStrings.catalog || { pickable: [], always: [], devices: [], forked: [] };
 
   const allSectionEls = Array.from(document.querySelectorAll('details[data-section]'));
-  const pickableIds = new Set(
-    allSectionEls.filter((el) => el.dataset.always !== 'true').map((el) => el.id)
-  );
-  const alwaysIds = new Set(
-    allSectionEls.filter((el) => el.dataset.always === 'true').map((el) => el.id)
-  );
-  const deviceIds = new Set(
-    allSectionEls.filter((el) => el.dataset.kind === 'device').map((el) => el.id)
-  );
+  const pickableIds = new Set(catalog.pickable || []);
+  const alwaysIds = new Set(catalog.always || []);
+  const deviceIds = new Set(catalog.devices || []);
+  const forkedIds = new Set(catalog.forked || []);
 
   function detectCurrentDevice() {
     const ua = navigator.userAgent || '';
@@ -47,39 +45,48 @@
     return selected;
   }
 
-  function normalizeDoneMap(rawDone) {
-    if (!rawDone || typeof rawDone !== 'object') return {};
-    // Migrate legacy { first: { ... }, again: { ... } } shape -> flat { [stepId]: boolean }
-    if (rawDone.first && typeof rawDone.first === 'object') {
-      const flat = {};
-      for (const [k, v] of Object.entries(rawDone.first)) {
-        if (v) flat[k] = true;
+  function normalizeStepsMap(saved) {
+    const steps = {};
+    if (saved && saved.steps && typeof saved.steps === 'object') {
+      for (const [k, v] of Object.entries(saved.steps)) {
+        if (VALID_STATES.has(v)) steps[k] = v;
       }
-      return flat;
+      return steps;
     }
-    const flat = {};
-    for (const [k, v] of Object.entries(rawDone)) {
-      if (typeof v === 'boolean' && v) flat[k] = true;
+    const rawDone = saved && saved.done;
+    if (!rawDone || typeof rawDone !== 'object') return steps;
+    const source = rawDone.first && typeof rawDone.first === 'object' ? rawDone.first : rawDone;
+    for (const [k, v] of Object.entries(source)) {
+      if (v === true) steps[k] = 'done';
     }
-    return flat;
+    return steps;
   }
 
-  function hasLegacyActivity(saved, doneMap) {
+  function normalizeForksMap(saved) {
+    const forks = {};
+    if (saved && saved.forks && typeof saved.forks === 'object') {
+      for (const [secId, mode] of Object.entries(saved.forks)) {
+        if (mode === 'manual' && forkedIds.has(secId)) forks[secId] = 'manual';
+      }
+    }
+    return forks;
+  }
+
+  function hasLegacyActivity(saved, stepsMap) {
     if (!saved) return false;
-    const anyDone = Object.values(doneMap).some(Boolean);
+    const anySteps = Object.keys(stepsMap).length > 0;
     const anySkip = Object.keys(saved.skip || {}).length > 0;
-    return anyDone || anySkip;
+    return anySteps || anySkip;
   }
 
-  function migrateLegacySelection(saved, doneMap) {
+  function migrateLegacySelection(saved, stepsMap) {
     const skip = saved.skip || {};
     const selected = {};
-    for (const el of allSectionEls) {
-      if (el.dataset.always === 'true') continue;
-      if (el.id === 'ipad') continue; // didn't exist before split
-      if (!skip[el.id]) selected[el.id] = true;
+    for (const id of pickableIds) {
+      if (id === 'ipad') continue;
+      if (!skip[id]) selected[id] = true;
     }
-    const chromeChecked = ['c-chrome', 'c-ext', 'p-fill'].some((id) => doneMap[id]);
+    const chromeChecked = ['c-chrome', 'c-ext', 'p-fill'].some((id) => Boolean(stepsMap[id]));
     if (chromeChecked || !skip.mac || !skip.passwords) {
       if (pickableIds.has('chrome')) selected.chrome = true;
     }
@@ -88,42 +95,47 @@
 
   let state = {
     lang: DEFAULT_LANG,
-    done: {},
+    steps: {},
+    forks: {},
     setupDone: false,
     selected: null,
   };
-  let view = 'setup';
   let resetArmed = false;
+  let activeStepId = null;
+  let hoveredStepId = null;
+  let activeStepMeta = new Map();
+  let flashTimer = null;
+  let flashedEls = [];
+  let forkSwitchTimer = null;
 
   // Restore saved state from localStorage
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved && typeof saved === 'object') {
       const lang = VALID_LANGS.has(saved.lang) ? saved.lang : DEFAULT_LANG;
-      const done = normalizeDoneMap(saved.done);
+      const steps = normalizeStepsMap(saved);
+      const forks = normalizeForksMap(saved);
 
       if (typeof saved.setupDone === 'boolean' && saved.selected && typeof saved.selected === 'object') {
         const cleanSelected = {};
         for (const [id, on] of Object.entries(saved.selected)) {
           if (on && pickableIds.has(id)) cleanSelected[id] = true;
         }
-        state = { lang, done, setupDone: saved.setupDone, selected: cleanSelected };
-        view = saved.setupDone ? 'checklist' : 'setup';
-      } else if (hasLegacyActivity(saved, done)) {
+        state = { lang, steps, forks, setupDone: saved.setupDone, selected: cleanSelected };
+      } else if (hasLegacyActivity(saved, steps)) {
         state = {
           lang,
-          done,
+          steps,
+          forks,
           setupDone: true,
-          selected: migrateLegacySelection(saved, done),
+          selected: migrateLegacySelection(saved, steps),
         };
-        view = 'checklist';
       } else {
-        state = { lang, done, setupDone: false, selected: buildInitialSelection() };
-        view = 'setup';
+        state = { lang, steps, forks, setupDone: false, selected: buildInitialSelection() };
       }
     }
   } catch {
-    // Ignore storage errors (private browsing, disabled storage, etc.)
+    // Ignore storage errors
   }
 
   if (!state.selected) {
@@ -143,6 +155,14 @@
     }
   }
 
+  function langQueryString() {
+    const current = new URLSearchParams(window.location.search);
+    if (!current.has('lang')) return '';
+    current.set('lang', state.lang);
+    const qs = current.toString();
+    return qs ? `?${qs}` : '';
+  }
+
   function syncUrlParam(key, value) {
     const current = new URLSearchParams(window.location.search);
     if (!current.has(key)) return;
@@ -160,7 +180,8 @@
     return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   function bilingual(ruText, enText) {
@@ -192,6 +213,21 @@
     return required.some((devId) => Boolean(state.selected[devId]));
   }
 
+  function getEffectiveBranch(sectionEl) {
+    if (sectionEl.dataset.hasFork !== 'true') {
+      return { mode: null, canSwitchToCheckup: false };
+    }
+    const checkupSteps = Array.from(sectionEl.querySelectorAll('.step')).filter(
+      (st) => st.dataset.branch === 'checkup'
+    );
+    const checkupAvailable = checkupSteps.some((st) => stepMatchesDevices(st));
+    if (!checkupAvailable) {
+      return { mode: 'manual', canSwitchToCheckup: false };
+    }
+    const mode = state.forks[sectionEl.id] === 'manual' ? 'manual' : 'checkup';
+    return { mode, canSwitchToCheckup: true };
+  }
+
   function updateSubheadings(sectionEl) {
     const subheadings = sectionEl.querySelectorAll('.subh');
     for (const heading of subheadings) {
@@ -206,6 +242,83 @@
       }
       heading.hidden = !hasVisibleStep;
     }
+  }
+
+  function stateGlyph(stepState) {
+    if (stepState === 'done') return '✓';
+    if (stepState === 'skipped') return '×';
+    return '○';
+  }
+
+  function updateCaption() {
+    const captionEl = byId('progress-caption');
+    if (!captionEl) return;
+    const targetId =
+      hoveredStepId && activeStepMeta.has(hoveredStepId)
+        ? hoveredStepId
+        : activeStepId && activeStepMeta.has(activeStepId)
+          ? activeStepId
+          : null;
+
+    if (targetId) {
+      const meta = activeStepMeta.get(targetId);
+      const st = state.steps[targetId] || 'empty';
+      captionEl.classList.remove('is-placeholder');
+      captionEl.innerHTML = `<span class="cap-ico" data-state="${st}" aria-hidden="true">${stateGlyph(st)}</span>${bilingual(
+        `${meta.secRu}: ${meta.stepRu}`,
+        `${meta.secEn}: ${meta.stepEn}`
+      )}`;
+    } else {
+      captionEl.classList.add('is-placeholder');
+      captionEl.innerHTML = bilingual(
+        uiStrings.ru.status.caption_default,
+        uiStrings.en.status.caption_default
+      );
+    }
+
+    const slotsEl = byId('progress-slots');
+    if (slotsEl) {
+      for (const slot of slotsEl.querySelectorAll('.slot')) {
+        slot.dataset.active = String(Boolean(activeStepId && slot.dataset.target === activeStepId));
+      }
+    }
+  }
+
+  function paintProgressBar(activeGroups) {
+    const slotsEl = byId('progress-slots');
+    if (!slotsEl) return;
+
+    activeStepMeta = new Map();
+    const groupsHtml = activeGroups
+      .map(({ secEl, steps }) => {
+        const secRu = secEl.dataset.titleRu || secEl.id;
+        const secEn = secEl.dataset.titleEn || secEl.id;
+        const slotsHtml = steps
+          .map((stepEl) => {
+            const stepId = stepEl.dataset.step;
+            const stepRu = stepEl.dataset.titleRu || stepId;
+            const stepEn = stepEl.dataset.titleEn || stepId;
+            const stepState = state.steps[stepId] || 'empty';
+            activeStepMeta.set(stepId, { secRu, secEn, stepRu, stepEn });
+            const label =
+              state.lang === 'en' ? `${secEn}: ${stepEn}` : `${secRu}: ${stepRu}`;
+            const isActive = activeStepId === stepId ? 'true' : 'false';
+            return `<button type="button" class="slot" data-target="${escapeHtml(stepId)}" data-state="${stepState}" data-active="${isActive}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"></button>`;
+          })
+          .join('');
+        return `<div class="slot-group" data-sec="${escapeHtml(secEl.id)}" style="flex:${steps.length} 1 0">${slotsHtml}</div>`;
+      })
+      .join('');
+
+    slotsEl.innerHTML = groupsHtml;
+
+    if (activeStepId && !activeStepMeta.has(activeStepId)) {
+      activeStepId = null;
+    }
+    if (hoveredStepId && !activeStepMeta.has(hoveredStepId)) {
+      hoveredStepId = null;
+    }
+    updateCaption();
   }
 
   function paintPicker() {
@@ -225,23 +338,18 @@
     }
   }
 
-  function paint() {
-    root.dataset.l = state.lang;
-    root.lang = state.lang;
-    root.dataset.view = view;
-    document.title = uiStrings[state.lang].title;
-
-    for (const btn of document.querySelectorAll('[data-lang]')) {
-      btn.setAttribute('aria-pressed', String(btn.dataset.lang === state.lang));
+  function paintChecklist() {
+    const editLink = byId('edit-selection');
+    if (editLink) {
+      editLink.setAttribute('href', `./${langQueryString()}`);
     }
 
-    paintPicker();
-
-    const doneMap = state.done;
     let totalDone = 0;
-    let totalRequired = 0;
+    let totalSkipped = 0;
+    let totalSteps = 0;
     let totalMinutes = 0;
     let visiblePhaseIndex = 0;
+    const activeGroups = [];
 
     for (const phaseEl of document.querySelectorAll('main section[data-phase]')) {
       const phaseSections = Array.from(phaseEl.querySelectorAll('details[data-section]'));
@@ -261,45 +369,82 @@
         phaseVisibleCount += 1;
         phaseMinutes += Number(sectionEl.dataset.minutes) || 0;
 
-        const stepEls = Array.from(sectionEl.querySelectorAll('.step'));
-        // If all steps would be filtered out by device tags on an explicitly picked section, keep all steps visible
-        const anyDeviceMatch = stepEls.some((st) => stepMatchesDevices(st));
+        const branchInfo = getEffectiveBranch(sectionEl);
+        const forkBackEl = sectionEl.querySelector(`[data-fork-back="${sectionId}"]`);
+        if (forkBackEl) {
+          forkBackEl.hidden = !(branchInfo.mode === 'manual' && branchInfo.canSwitchToCheckup);
+        }
+
+        const allSteps = Array.from(sectionEl.querySelectorAll('.step'));
+        const branchEligible = allSteps.filter(
+          (st) => !st.dataset.branch || st.dataset.branch === branchInfo.mode
+        );
+        const anyDeviceMatch = branchEligible.some((st) => stepMatchesDevices(st));
+        const activeStepsSet = new Set(
+          branchEligible.filter((st) => !anyDeviceMatch || stepMatchesDevices(st))
+        );
 
         let sectionDone = 0;
-        let sectionRequired = 0;
+        let sectionSkipped = 0;
+        const activeStepsList = [];
 
-        for (const stepEl of stepEls) {
-          const deviceOk = !anyDeviceMatch || stepMatchesDevices(stepEl);
-          stepEl.hidden = !deviceOk;
+        for (const stepEl of allSteps) {
+          const visible = activeStepsSet.has(stepEl);
+          stepEl.hidden = !visible;
 
-          const input = stepEl.querySelector('input[type="checkbox"]');
-          const checked = Boolean(doneMap[input.id]);
-          input.checked = checked;
+          const stepId = stepEl.dataset.step;
+          const stepState = state.steps[stepId] || 'empty';
+          stepEl.dataset.state = stepState;
 
-          if (deviceOk && stepEl.dataset.optional !== 'true') {
-            sectionRequired += 1;
-            if (checked) sectionDone += 1;
-          }
+          const doneBtn = stepEl.querySelector('[data-act="done"]');
+          const skipBtn = stepEl.querySelector('[data-act="skip"]');
+          if (doneBtn) doneBtn.setAttribute('aria-pressed', String(stepState === 'done'));
+          if (skipBtn) skipBtn.setAttribute('aria-pressed', String(stepState === 'skipped'));
+
+          if (!visible) continue;
+
+          activeStepsList.push(stepEl);
+          if (stepState === 'done') sectionDone += 1;
+          else if (stepState === 'skipped') sectionSkipped += 1;
         }
 
         updateSubheadings(sectionEl);
 
+        const sectionTotal = activeStepsList.length;
+        const sectionRemaining = sectionTotal - sectionDone - sectionSkipped;
         totalDone += sectionDone;
-        totalRequired += sectionRequired;
+        totalSkipped += sectionSkipped;
+        totalSteps += sectionTotal;
 
-        const statusHtml =
-          sectionRequired === 0
-            ? bilingual(uiStrings.ru.status.optional, uiStrings.en.status.optional)
-            : bilingual(
-                format(uiStrings.ru.status.progress, { done: sectionDone, total: sectionRequired }),
-                format(uiStrings.en.status.progress, { done: sectionDone, total: sectionRequired })
-              );
+        if (sectionTotal > 0) {
+          activeGroups.push({ secEl: sectionEl, steps: activeStepsList });
+        }
+
+        const isFinished = sectionTotal > 0 && sectionRemaining === 0;
+        const summaryStatusHtml = bilingual(
+          format(uiStrings.ru.status.progress, { done: sectionDone, total: sectionTotal }),
+          format(uiStrings.en.status.progress, { done: sectionDone, total: sectionTotal })
+        );
+
+        sectionEl.dataset.finished = String(isFinished);
+        sectionEl.querySelector('summary b').innerHTML = summaryStatusHtml;
 
         if (tocBtn) {
-          tocBtn.className = sectionRequired > 0 && sectionDone === sectionRequired ? 'done' : '';
-          tocBtn.querySelector('b').innerHTML = statusHtml;
+          tocBtn.className = isFinished ? 'done' : '';
+          const progEl = tocBtn.querySelector('.toc-prog');
+          if (progEl) {
+            const segsHtml = activeStepsList
+              .map((stEl) => {
+                const st = state.steps[stEl.dataset.step] || 'empty';
+                return `<i class="toc-seg" data-state="${st}"></i>`;
+              })
+              .join('');
+            const checkHtml = isFinished
+              ? `<span class="toc-check${sectionDone === 0 ? ' is-skipped' : ''}">✓</span>`
+              : '';
+            progEl.innerHTML = `${checkHtml}<span class="toc-bar">${segsHtml}</span>`;
+          }
         }
-        sectionEl.querySelector('summary b').innerHTML = statusHtml;
       }
 
       phaseEl.hidden = phaseVisibleCount === 0;
@@ -318,6 +463,8 @@
       }
     }
 
+    paintProgressBar(activeGroups);
+
     const leadEl = byId('lead');
     if (leadEl) {
       leadEl.innerHTML = bilingual(
@@ -326,16 +473,181 @@
       );
     }
 
-    byId('total').innerHTML = bilingual(
-      format(uiStrings.ru.status.total, { done: totalDone, total: totalRequired }),
-      format(uiStrings.en.status.total, { done: totalDone, total: totalRequired })
-    );
+    const totalRemaining = totalSteps - totalDone - totalSkipped;
+    const totalEl = byId('total');
+    if (totalEl) {
+      totalEl.innerHTML = bilingual(
+        format(uiStrings.ru.status.total, {
+          done: totalDone,
+          skipped: totalSkipped,
+          remaining: totalRemaining,
+        }),
+        format(uiStrings.en.status.total, {
+          done: totalDone,
+          skipped: totalSkipped,
+          remaining: totalRemaining,
+        })
+      );
+    }
 
-    byId('reset').innerHTML = bilingual(uiStrings.ru.actions.reset, uiStrings.en.actions.reset);
+    const resetBtn = byId('reset');
+    if (resetBtn) {
+      resetBtn.innerHTML = bilingual(uiStrings.ru.actions.reset, uiStrings.en.actions.reset);
+    }
     resetArmed = false;
   }
 
+  function paint() {
+    root.dataset.l = state.lang;
+    root.lang = state.lang;
+    document.title = uiStrings[state.lang].title;
+
+    for (const btn of document.querySelectorAll('[data-lang]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.lang === state.lang));
+    }
+
+    if (page === 'picker') {
+      paintPicker();
+    } else {
+      paintChecklist();
+    }
+  }
+
+  function flashSteps(stepEls) {
+    for (const el of flashedEls) el.classList.remove('step-flash');
+    if (flashTimer) clearTimeout(flashTimer);
+    flashedEls = stepEls.filter((el) => el && el.classList);
+    for (const el of flashedEls) {
+      void el.offsetWidth;
+      el.classList.add('step-flash');
+    }
+    flashTimer = setTimeout(() => {
+      for (const el of flashedEls) el.classList.remove('step-flash');
+      flashedEls = [];
+      flashTimer = null;
+    }, 2500);
+  }
+
+  function flashStep(stepEl) {
+    flashSteps(stepEl ? [stepEl] : []);
+  }
+
+  function animateForkReveal(secEl, branchMode) {
+    if (!secEl) return;
+    const revealed = [];
+    const revealedSteps = [];
+    const forkBack = secEl.querySelector(`[data-fork-back="${secEl.id}"]`);
+    if (branchMode === 'manual' && forkBack && !forkBack.hidden) {
+      revealed.push(forkBack);
+    }
+    for (const st of secEl.querySelectorAll('.step')) {
+      if (!st.hidden && st.dataset.branch === branchMode) {
+        revealed.push(st);
+        revealedSteps.push(st);
+      }
+    }
+    for (const el of revealed) {
+      el.classList.remove('fork-entering');
+      void el.offsetWidth;
+      el.classList.add('fork-entering');
+    }
+    const anchor = revealed[0];
+    if (anchor) {
+      anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (revealedSteps.length > 0) flashSteps(revealedSteps);
+    setTimeout(() => {
+      for (const el of revealed) el.classList.remove('fork-entering');
+    }, 300);
+  }
+
+  function switchForkWithTransition(secId, targetMode, triggerBtn) {
+    const secEl = byId(secId);
+    if (!secEl || forkSwitchTimer) return;
+
+    const leavingMode = targetMode === 'manual' ? 'checkup' : 'manual';
+    const leavingEls = [];
+    const forkBack = secEl.querySelector(`[data-fork-back="${secId}"]`);
+    if (leavingMode === 'manual' && forkBack && !forkBack.hidden) {
+      leavingEls.push(forkBack);
+    }
+    for (const st of secEl.querySelectorAll('.step')) {
+      if (!st.hidden && st.dataset.branch === leavingMode) leavingEls.push(st);
+    }
+
+    if (triggerBtn) triggerBtn.classList.add('is-loading');
+    for (const el of leavingEls) el.classList.add('fork-leaving');
+
+    forkSwitchTimer = setTimeout(() => {
+      forkSwitchTimer = null;
+      if (triggerBtn) triggerBtn.classList.remove('is-loading');
+      for (const el of leavingEls) el.classList.remove('fork-leaving');
+
+      if (targetMode === 'manual') {
+        state.forks[secId] = 'manual';
+      } else {
+        delete state.forks[secId];
+      }
+      const firstTarget = Array.from(secEl.querySelectorAll('.step')).find(
+        (st) => st.dataset.branch === targetMode
+      );
+      if (firstTarget) activeStepId = firstTarget.dataset.step;
+      save();
+      paint();
+      animateForkReveal(secEl, targetMode);
+    }, 450);
+  }
+
+  function jumpToStep(stepId, { smooth = true } = {}) {
+    const stepEl = byId(stepId);
+    if (!stepEl) return;
+
+    const detailsEl = stepEl.closest('details[data-section]');
+    let changed = false;
+
+    if (detailsEl && detailsEl.dataset.always !== 'true' && !state.selected[detailsEl.id]) {
+      state.selected[detailsEl.id] = true;
+      changed = true;
+    }
+
+    if (stepEl.dataset.devices && !stepMatchesDevices(stepEl)) {
+      const firstDev = stepEl.dataset.devices.split(',')[0];
+      if (firstDev && deviceIds.has(firstDev)) {
+        state.selected[firstDev] = true;
+        changed = true;
+      }
+    }
+
+    if (detailsEl && stepEl.dataset.branch) {
+      const wantManual = stepEl.dataset.branch === 'manual';
+      const isManual = state.forks[detailsEl.id] === 'manual';
+      if (wantManual && !isManual) {
+        state.forks[detailsEl.id] = 'manual';
+        changed = true;
+      } else if (!wantManual && isManual) {
+        delete state.forks[detailsEl.id];
+        changed = true;
+      }
+    }
+
+    activeStepId = stepId;
+    hoveredStepId = null;
+
+    if (changed) {
+      save();
+      paint();
+    } else {
+      updateCaption();
+    }
+
+    if (detailsEl) detailsEl.open = true;
+
+    stepEl.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    flashStep(stepEl);
+  }
+
   function openHashTarget() {
+    if (page !== 'checklist') return;
     const rawHash = window.location.hash.slice(1);
     if (!rawHash) return;
 
@@ -349,27 +661,18 @@
     const targetEl = byId(targetId);
     if (!targetEl) return;
 
+    const stepEl = targetEl.closest('.step');
+    if (stepEl && stepEl.dataset.step) {
+      jumpToStep(stepEl.dataset.step, { smooth: false });
+      return;
+    }
+
     const detailsEl = targetEl.matches('details') ? targetEl : targetEl.closest('details[data-section]');
     let changed = false;
-
-    if (view !== 'checklist') {
-      view = 'checklist';
-      state.setupDone = true;
-      changed = true;
-    }
 
     if (detailsEl && detailsEl.dataset.always !== 'true' && !state.selected[detailsEl.id]) {
       state.selected[detailsEl.id] = true;
       changed = true;
-    }
-
-    const stepEl = targetEl.closest('.step');
-    if (stepEl && !stepMatchesDevices(stepEl) && stepEl.dataset.devices) {
-      const firstDev = stepEl.dataset.devices.split(',')[0];
-      if (firstDev && deviceIds.has(firstDev)) {
-        state.selected[firstDev] = true;
-        changed = true;
-      }
     }
 
     if (changed) {
@@ -377,22 +680,88 @@
       paint();
     }
 
-    if (detailsEl) detailsEl.open = true;
+    if (detailsEl) {
+      detailsEl.open = true;
+      const firstVisible = Array.from(detailsEl.querySelectorAll('.step')).find((st) => !st.hidden);
+      if (firstVisible) {
+        activeStepId = firstVisible.dataset.step;
+        updateCaption();
+      }
+    }
 
-    const scrollTarget = stepEl || targetEl;
-    scrollTarget.scrollIntoView();
+    targetEl.scrollIntoView();
   }
 
-  document.addEventListener('change', (event) => {
-    if (!event.target.matches('.step input[type="checkbox"]')) return;
-    if (event.target.checked) {
-      state.done[event.target.id] = true;
-    } else {
-      delete state.done[event.target.id];
+  // Track currently viewed step on scroll (checklist page)
+  let scrollRaf = null;
+  function syncActiveStepFromScroll() {
+    scrollRaf = null;
+    if (page !== 'checklist') return;
+    const barEl = byId('progress-bar');
+    const barBottom = barEl && barEl.getBoundingClientRect ? barEl.getBoundingClientRect().bottom : 80;
+    const anchorY = barBottom + 24;
+
+    let bestId = null;
+    let bestScore = Infinity;
+
+    for (const secEl of allSectionEls) {
+      if (secEl.hidden || !secEl.open) continue;
+      for (const stepEl of secEl.querySelectorAll('.step')) {
+        if (stepEl.hidden || !stepEl.getBoundingClientRect) continue;
+        const rect = stepEl.getBoundingClientRect();
+        if (rect.bottom <= barBottom || rect.top > window.innerHeight) continue;
+        const dist = Math.abs(rect.top - anchorY);
+        if (dist < bestScore) {
+          bestScore = dist;
+          bestId = stepEl.dataset.step;
+        }
+      }
     }
-    save();
-    paint();
-  });
+
+    if (bestId && bestId !== activeStepId) {
+      activeStepId = bestId;
+      updateCaption();
+    }
+  }
+
+  if (page === 'checklist') {
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (scrollRaf !== null || typeof window.requestAnimationFrame !== 'function') return;
+        scrollRaf = window.requestAnimationFrame(syncActiveStepFromScroll);
+      },
+      { passive: true }
+    );
+
+    const slotsContainer = byId('progress-slots');
+    if (slotsContainer && typeof slotsContainer.addEventListener === 'function') {
+      slotsContainer.addEventListener('mouseover', (event) => {
+        const slot = event.target.closest && event.target.closest('.slot');
+        if (!slot) return;
+        hoveredStepId = slot.dataset.target;
+        updateCaption();
+      });
+      slotsContainer.addEventListener('mouseout', (event) => {
+        const slot = event.target.closest && event.target.closest('.slot');
+        if (!slot) return;
+        hoveredStepId = null;
+        updateCaption();
+      });
+      slotsContainer.addEventListener('focusin', (event) => {
+        const slot = event.target.closest && event.target.closest('.slot');
+        if (!slot) return;
+        hoveredStepId = slot.dataset.target;
+        updateCaption();
+      });
+      slotsContainer.addEventListener('focusout', () => {
+        hoveredStepId = null;
+        updateCaption();
+      });
+    }
+
+    window.addEventListener('hashchange', openHashTarget);
+  }
 
   document.addEventListener('click', (event) => {
     const btn = event.target.closest('button');
@@ -421,20 +790,36 @@
       paint();
     } else if (btn.id === 'build-checklist') {
       state.setupDone = true;
-      view = 'checklist';
+      save();
+      window.location.href = `./checklist.html${langQueryString()}`;
+    } else if (data.target) {
+      jumpToStep(data.target, { smooth: true });
+    } else if (data.act === 'done' || data.act === 'skip') {
+      const stepId = data.step;
+      if (!stepId) return;
+      const nextState = data.act === 'skip' ? 'skipped' : 'done';
+      if (state.steps[stepId] === nextState) {
+        delete state.steps[stepId];
+      } else {
+        state.steps[stepId] = nextState;
+      }
+      activeStepId = stepId;
       save();
       paint();
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    } else if (btn.id === 'edit-selection') {
-      view = 'setup';
-      paint();
-      window.scrollTo({ top: 0, behavior: 'auto' });
+    } else if (data.act === 'manual' && data.sec && forkedIds.has(data.sec)) {
+      switchForkWithTransition(data.sec, 'manual', btn);
+    } else if (data.act === 'checkup' && data.sec && forkedIds.has(data.sec)) {
+      switchForkWithTransition(data.sec, 'checkup', btn);
     } else if (data.go) {
       const sectionEl = byId(data.go);
       if (sectionEl && !sectionEl.hidden) {
         sectionEl.open = true;
-        sectionEl.scrollIntoView();
-        window.history.replaceState(null, '', `#${data.go}`);
+        const firstVisible = Array.from(sectionEl.querySelectorAll('.step')).find((st) => !st.hidden);
+        if (firstVisible) {
+          activeStepId = firstVisible.dataset.step;
+          updateCaption();
+        }
+        sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     } else if ('term' in data) {
       const calloutBody = btn.nextElementSibling;
@@ -442,7 +827,9 @@
       btn.setAttribute('aria-expanded', String(!calloutBody.hidden));
     } else if (btn.id === 'reset') {
       if (resetArmed) {
-        state.done = {};
+        state.steps = {};
+        state.forks = {};
+        activeStepId = null;
         save();
         paint();
       } else {
@@ -454,8 +841,6 @@
       }
     }
   });
-
-  window.addEventListener('hashchange', openHashTarget);
 
   paint();
   openHashTarget();

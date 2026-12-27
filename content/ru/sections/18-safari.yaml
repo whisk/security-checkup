@@ -10,25 +10,25 @@ steps:
   - id: sf-ios-warn
     devices: [iphone, ipad]
     subheading: Safari на iPhone и iPad
-    title: Включите предупреждение о мошенническом сайте
+    title: Fraudulent Website Warning (предупреждение о мошенничестве)
     body: Safari предупредит, если ссылка ведёт на известный поддельный сайт.
     path: Настройки → Приложения → Safari → О мошенничестве
 
   - id: sf-ios-ext
     devices: [iphone, ipad]
-    title: Проверьте расширения (extensions)
+    title: Extensions (расширения)
     body: Выключите расширения, которыми не пользуетесь или которые не узнаёте. Для оставшихся ограничьте доступ к сайтам, если он не нужен везде.
     path: Настройки → Приложения → Safari → Расширения
 
   - id: sf-mac-warn
     devices: [mac]
     subheading: Safari на Mac
-    title: Включите предупреждение о мошеннических сайтах
+    title: Fraudulent Website Warning (предупреждение о мошенничестве)
     body: Отметьте «Предупреждать о посещении мошеннического веб-сайта». Там же полезно включить предупреждение о незащищённом соединении (HTTP).
     path: Safari → Настройки → Безопасность
 
   - id: sf-mac-ext
     devices: [mac]
-    title: Удалите лишние расширения (extensions)
+    title: Extensions (расширения)
     body: Расширения могут видеть содержимое открытых страниц. Снимите галочки и удалите всё, чем не пользуетесь.
     path: Safari → Настройки → Расширения

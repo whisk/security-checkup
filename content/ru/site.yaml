@@ -4,20 +4,24 @@ title: Чек-лист информационной безопасности
 ui:
   lang_group_label: Язык
   toc_label: Содержание
+  progress_label: Прогресс проверки
   lead: "{time}. Можно делать по частям."
   language_name: Русский
   badges:
-    start_here: начните отсюда
     optional: необязательно
   status:
-    progress: "{done} из {total}"
-    optional: необязательно
-    total: Выполнено {done} из {total}
+    progress: "{done} / {total}"
+    total: "Выполнено {done} · Пропущено {skipped} · Осталось {remaining}"
+    caption_default: Нажмите на ячейку, чтобы перейти к шагу
     time_minutes: Около {m} мин
     time_hours: Около {h} ч
     time_hours_minutes: Около {h} ч {m} мин
   actions:
     edit_selection: Изменить сервисы и устройства
+    done: Выполнено
+    skip: Пропустить
+    manual_instead: Настроить вручную по шагам
+    back_to: "← Вернуться к {name}"
     reset: Сбросить отметки
     reset_confirm: Нажмите ещё раз, чтобы сбросить
 

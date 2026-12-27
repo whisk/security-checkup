@@ -1,26 +1,29 @@
 id: meta
-last_verified: 2026-12-24
+last_verified: 2026-12-27
 phase: accounts
 picker_group: accounts
 minutes: 8
 title: Instagram и Facebook
 intro: Настройки обоих приложений собраны в «Центре аккаунтов». Если там виден только один ваш аккаунт, пройдите шаги в каждом приложении отдельно.
+fork:
+  to_manual: Проверить Facebook и Instagram вручную
 
 steps:
   - id: m-check
-    start_here: true
-    title: Пройдите Security Checkup (проверка безопасности) в Facebook
+    branch: checkup
+    title: Security Checkup (проверка безопасности)
     body: |-
       Facebook оценит защиту аккаунта и подскажет, что исправить.
-      **Что охватывает:** обычно пароль, двухфакторную аутентификацию и оповещения о входе.
-      **Что ещё нужно:** для Instagram пройдите шаги ниже, эта проверка только для Facebook.
+      **Что охватывает:** пароль, двухфакторную аутентификацию и оповещения о входе для Facebook.
+      **Если пользуетесь ещё и Instagram:** нажмите «Проверить Facebook и Instagram вручную» ниже, чтобы проверить оба аккаунта в Центре аккаунтов.
     path: Центр аккаунтов → Пароль и безопасность → Проверка безопасности
     link:
       label: "Facebook: справка о проверке безопасности"
       url: https://www.facebook.com/help/799880743466869
 
   - id: m-num
-    title: Проверьте телефон и почту
+    branch: manual
+    title: Телефон и почта для восстановления
     body: Через них восстанавливают доступ. Должны быть ваш актуальный номер телефона и Gmail. Остальное удалите.
     path: Настройки → Центр аккаунтов → Личная информация → Контактная информация
     link:
@@ -28,7 +31,8 @@ steps:
       url: https://accountscenter.facebook.com/personal_info
 
   - id: m-dev
-    title: Проверьте, где выполнен вход
+    branch: manual
+    title: Активные входы
     body: Выйдите на незнакомых устройствах. Город определяется приблизительно, поэтому смотрите на модель и дату.
     path: Центр аккаунтов → Пароль и безопасность → Где вы вошли в систему
     link:
@@ -36,7 +40,8 @@ steps:
       url: https://accountscenter.facebook.com/password_and_security
 
   - id: m-2
-    title: Включите двухфакторную аутентификацию (two-factor authentication)
+    branch: manual
+    title: Two-factor authentication (двухфакторная аутентификация)
     body: При входе понадобится ещё и код. Выберите «Приложение для аутентификации», установите Google Authenticator и войдите в нём в свой Google, чтобы коды не пропали при смене телефона. Так же защитите и другие сайты, а где приложение не поддерживается, подойдут SMS. Если SMS уже включены, можно оставить.
     path: Центр аккаунтов → Пароль и безопасность → Двухфакторная аутентификация
     link:
@@ -44,13 +49,13 @@ steps:
       url: https://accountscenter.facebook.com/password_and_security
 
   - id: m-codes
-    title: Распечатайте или запишите резервные коды (backup codes)
+    title: Backup codes (резервные коды)
     body: Одноразовые коды на случай, если телефона нет под рукой. Храните их вместе с кодами Google.
     path: Двухфакторная аутентификация → [аккаунт] → Дополнительные способы → Резервные коды
 
   - id: m-key
     optional: true
-    title: Создайте passkey (ключ доступа)
+    title: Passkey (ключ доступа)
     body: Вход по Face ID или Touch ID вместо пароля.
     callout: passkey
     path: Центр аккаунтов → Пароль и безопасность → Ключи доступа

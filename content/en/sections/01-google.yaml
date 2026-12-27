@@ -1,46 +1,55 @@
 id: google
-last_verified: 2026-12-24
+last_verified: 2026-12-27
 title: Google
 intro: "Your most important account: it holds your passwords and the email used to reset them on other sites."
+fork:
+  to_manual: Do manually step by step
 
 steps:
   - id: g-check
-    title: Go through Security Checkup
+    title: Security Checkup
     body: |-
       Google finds weak spots and suggests how to fix them.
-      **What it covers:** signed-in devices, recent activity, recovery options and apps with access to your account. Remove anything you don't know or need.
+      **What it covers:** signed-in devices, recent activity, recovery options, 2-Step Verification and apps with access to your account. Remove anything you don't know or need.
       **What else you need:** backup codes and a recovery contact, in the steps below.
     link:
       label: "Google: Security Checkup"
 
+  - id: g-dev
+    title: Signed-in devices and connected apps
+    body: Sign out of any old or unknown devices. Then check third-party apps and services with access to your account and remove any you no longer use.
+    path: Google Account → Security & sign-in → Your devices
+    link:
+      label: "Google: Your devices"
+
   - id: g-num
-    title: Check your recovery phone and email
+    title: Recovery phone and email
     body: This is where a code goes if you forget your password. Keep only your current phone number, and use a different mailbox for the email, such as iCloud Mail. A new number takes about 7 days to start working.
     path: Google Account → Security & sign-in → How you sign in to Google
     link:
       label: "Google: Security & sign-in"
 
-  - id: g-key
-    title: Create a passkey
-    body: "A passkey means signing in with Face ID or Touch ID instead of a password. Save it in Apple's Passwords app, not in Google: otherwise the key to the account sits inside the account."
-    link:
-      label: "Google: Passkeys"
-
   - id: g-2
-    title: Turn on 2-Step Verification
+    title: 2-Step Verification
     body: "A password alone will no longer be enough: Google asks on your phone whether it's you. Tap Yes only if you are signing in. If a request comes out of nowhere, tap No and change your password."
     path: Google Account → Security & sign-in → 2-Step Verification
     link:
       label: "Google: 2-Step Verification"
 
+  - id: g-key
+    title: Passkey
+    body: "A passkey means signing in with Face ID or Touch ID instead of a password. Save it in Apple's Passwords app, not in Google: otherwise the key to the account sits inside the account."
+    link:
+      label: "Google: Passkeys"
+
   - id: g-codes
-    title: Print or write down your backup codes
+    title: Backup codes
     body: These are single-use codes for signing in if your phone is lost or broken. They are on the same page, under Backup codes. Keep the sheet at home with your documents, not only on the phone.
     link:
       label: "Google: 2-Step Verification, Backup codes section"
 
   - id: g-help
-    title: Add a trusted person as a recovery contact
+    title: Recovery contact
     body: "This is someone close to you with a Google Account who can confirm it's you if you lose access. They won't see your email or passwords. Let them know: the request must be accepted within 7 days."
     path: Security & sign-in → Recovery contacts
     link:

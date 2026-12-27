@@ -9,6 +9,9 @@ const ROOT = path.resolve(__dirname, '..');
 const CONTENT_DIR = path.join(ROOT, 'content');
 const SRC_DIR = path.join(ROOT, 'src');
 const ICONS_DIR = path.join(SRC_DIR, 'icons');
+const UI_ICONS_DIR = path.join(ICONS_DIR, 'ui');
+const SERVICE_ICONS_DIR = path.join(ICONS_DIR, 'services');
+const ICONS_MANIFEST_PATH = path.join(ICONS_DIR, 'manifest.json');
 const DIST_DIR = path.join(ROOT, 'dist');
 
 const DEFAULT_LANG = 'ru';
@@ -46,9 +49,19 @@ function bilingual(ruHtml, enHtml, enFallback = false) {
   return `<span class="r" lang="ru">${ruHtml}</span><span class="e" lang="${enLang}">${enHtml}</span>`;
 }
 
-function renderIcon(iconName, extraClass = '') {
-  const cls = extraClass ? `ico ${extraClass}` : 'ico';
-  return `<svg class="${cls}" aria-hidden="true" focusable="false"><use href="#ico-${escapeHtml(iconName)}"/></svg>`;
+function renderIcon(iconName, iconsMap, extraClass = '') {
+  if (!iconName) return '';
+  const ico = iconsMap.get(iconName);
+  if (!ico) return '';
+  const classes = ['ico'];
+  if (extraClass) classes.push(extraClass);
+  if (ico.kind === 'ui') {
+    return `<svg class="${classes.join(' ')}" aria-hidden="true" focusable="false"><use href="#ico-${escapeHtml(ico.name)}"/></svg>`;
+  }
+  if (ico.meta?.darkMode === 'invert') classes.push('ico-dark-invert');
+  if (ico.meta?.darkMode === 'backdrop') classes.push('ico-dark-backdrop');
+  if (ico.meta?.rounded) classes.push('ico-rounded');
+  return `<img class="${classes.join(' ')}" src="icons/${escapeHtml(ico.filename)}" alt="" aria-hidden="true" decoding="async">`;
 }
 
 function renderStepBody(body) {
@@ -180,23 +193,103 @@ function resolveText(ruVal, enVal, label, warnings) {
   return { ru: ruVal, en: mergedEn, enFallback: false };
 }
 
-function loadIconSvg(iconName, label, errors) {
-  const iconPath = path.join(ICONS_DIR, `${iconName}.svg`);
-  if (!fs.existsSync(iconPath)) {
-    errors.push(`${label}: missing icon file ${path.relative(ROOT, iconPath)}`);
-    return null;
+const SVG_PRESENTATION_ATTRS = [
+  'fill',
+  'stroke',
+  'stroke-width',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'fill-rule',
+  'clip-rule',
+];
+
+function loadIconManifest(errors) {
+  if (!fs.existsSync(ICONS_MANIFEST_PATH)) {
+    return { ui: {}, services: {} };
   }
-  const raw = fs.readFileSync(iconPath, 'utf8').trim();
-  const match = raw.match(/^<svg\b([^>]*)>([\s\S]*)<\/svg>$/i);
-  if (!match) {
-    errors.push(`${label}: invalid SVG markup in ${path.relative(ROOT, iconPath)}`);
-    return null;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(ICONS_MANIFEST_PATH, 'utf8'));
+    return {
+      ui: parsed?.ui && typeof parsed.ui === 'object' ? parsed.ui : {},
+      services: parsed?.services && typeof parsed.services === 'object' ? parsed.services : {},
+    };
+  } catch (err) {
+    errors.push(`Invalid JSON in ${path.relative(ROOT, ICONS_MANIFEST_PATH)}: ${err.message}`);
+    return { ui: {}, services: {} };
   }
-  const attrs = match[1];
-  const inner = match[2].trim();
-  const vbMatch = attrs.match(/\bviewBox=["']([^"']+)["']/i);
-  const viewBox = vbMatch ? vbMatch[1] : '0 0 24 24';
-  return { name: iconName, viewBox, inner };
+}
+
+function loadIcon(iconName, manifest, label, errors, warnings) {
+  // 1. UI / custom inline SVG icon (inlined into SVG sprite for currentColor)
+  const uiPath = path.join(UI_ICONS_DIR, `${iconName}.svg`);
+  if (fs.existsSync(uiPath)) {
+    const raw = fs.readFileSync(uiPath, 'utf8').trim();
+    const match = raw.match(/<svg\b([^>]*)>([\s\S]*)<\/svg>\s*$/i);
+    if (!match) {
+      errors.push(`${label}: invalid SVG markup in ${path.relative(ROOT, uiPath)}`);
+      return null;
+    }
+    const attrs = match[1];
+    const inner = match[2].trim();
+    const vbMatch = attrs.match(/\bviewBox=["']([^"']+)["']/i);
+    const viewBox = vbMatch ? vbMatch[1] : '0 0 24 24';
+    const preservedAttrs = [];
+    for (const attr of SVG_PRESENTATION_ATTRS) {
+      const m = attrs.match(new RegExp(`\\b${attr}=["']([^"']+)["']`, 'i'));
+      if (m) preservedAttrs.push(`${attr}="${escapeHtml(m[1])}"`);
+    }
+    return {
+      name: iconName,
+      kind: 'ui',
+      viewBox,
+      symbolAttrs: preservedAttrs.length ? ` ${preservedAttrs.join(' ')}` : '',
+      inner,
+      meta: manifest.ui[iconName] || {},
+    };
+  }
+
+  // 2. Service / brand icon (untouched SVG or transparent PNG copied to dist/icons/)
+  const svcSvgPath = path.join(SERVICE_ICONS_DIR, `${iconName}.svg`);
+  if (fs.existsSync(svcSvgPath)) {
+    const raw = fs.readFileSync(svcSvgPath, 'utf8').trim();
+    const match = raw.match(/<svg\b([^>]*)>[\s\S]*<\/svg>\s*$/i);
+    if (!match) {
+      errors.push(`${label}: invalid SVG markup in ${path.relative(ROOT, svcSvgPath)}`);
+      return null;
+    }
+    if (!/\bviewBox=["'][^"']+["']/i.test(match[1])) {
+      warnings.push(`${label}: ${path.relative(ROOT, svcSvgPath)} is missing viewBox and may not scale properly`);
+    }
+    return {
+      name: iconName,
+      kind: 'service',
+      ext: 'svg',
+      filename: `${iconName}.svg`,
+      srcPath: svcSvgPath,
+      meta: manifest.services[iconName] || {},
+    };
+  }
+
+  const svcPngPath = path.join(SERVICE_ICONS_DIR, `${iconName}.png`);
+  if (fs.existsSync(svcPngPath)) {
+    const buf = fs.readFileSync(svcPngPath);
+    const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    if (buf.length < 8 || !buf.subarray(0, 8).equals(pngMagic)) {
+      errors.push(`${label}: invalid PNG file ${path.relative(ROOT, svcPngPath)}`);
+      return null;
+    }
+    return {
+      name: iconName,
+      kind: 'service',
+      ext: 'png',
+      filename: `${iconName}.png`,
+      srcPath: svcPngPath,
+      meta: manifest.services[iconName] || {},
+    };
+  }
+
+  warnings.push(`${label}: no icon found for "${iconName}" in src/icons/{ui,services}/, skipping icon`);
+  return null;
 }
 
 function sameStringArray(a, b) {
@@ -227,15 +320,14 @@ function loadAndValidate() {
   assertNonEmptyString(siteRu?.title, `${pRu}: title`, errors);
   assertNonEmptyString(siteRu?.ui?.lang_group_label, `${pRu}: ui.lang_group_label`, errors);
   assertNonEmptyString(siteRu?.ui?.toc_label, `${pRu}: ui.toc_label`, errors);
+  assertNonEmptyString(siteRu?.ui?.progress_label, `${pRu}: ui.progress_label`, errors);
   assertNonEmptyString(siteRu?.ui?.lead, `${pRu}: ui.lead`, errors);
   assertNonEmptyString(siteRu?.ui?.language_name, `${pRu}: ui.language_name`, errors);
-  for (const key of ['start_here', 'optional']) {
-    assertNonEmptyString(siteRu?.ui?.badges?.[key], `${pRu}: ui.badges.${key}`, errors);
-  }
-  for (const key of ['progress', 'optional', 'total', 'time_minutes', 'time_hours', 'time_hours_minutes']) {
+  assertNonEmptyString(siteRu?.ui?.badges?.optional, `${pRu}: ui.badges.optional`, errors);
+  for (const key of ['progress', 'total', 'caption_default', 'time_minutes', 'time_hours', 'time_hours_minutes']) {
     assertNonEmptyString(siteRu?.ui?.status?.[key], `${pRu}: ui.status.${key}`, errors);
   }
-  for (const key of ['edit_selection', 'reset', 'reset_confirm']) {
+  for (const key of ['edit_selection', 'done', 'skip', 'manual_instead', 'back_to', 'reset', 'reset_confirm']) {
     assertNonEmptyString(siteRu?.ui?.actions?.[key], `${pRu}: ui.actions.${key}`, errors);
   }
   for (const key of ['lead', 'devices_title', 'services_title', 'submit', 'submit_count']) {
@@ -257,22 +349,26 @@ function loadAndValidate() {
     ui: {
       lang_group_label: resolveText(siteRu?.ui?.lang_group_label, siteEn?.ui?.lang_group_label, `${pEn}: ui.lang_group_label`, warnings),
       toc_label: resolveText(siteRu?.ui?.toc_label, siteEn?.ui?.toc_label, `${pEn}: ui.toc_label`, warnings),
+      progress_label: resolveText(siteRu?.ui?.progress_label, siteEn?.ui?.progress_label, `${pEn}: ui.progress_label`, warnings),
       lead: resolveText(siteRu?.ui?.lead, siteEn?.ui?.lead, `${pEn}: ui.lead`, warnings),
       language_name: resolveText(siteRu?.ui?.language_name, siteEn?.ui?.language_name, `${pEn}: ui.language_name`, warnings),
       badges: {
-        start_here: resolveText(siteRu?.ui?.badges?.start_here, siteEn?.ui?.badges?.start_here, `${pEn}: ui.badges.start_here`, warnings),
         optional: resolveText(siteRu?.ui?.badges?.optional, siteEn?.ui?.badges?.optional, `${pEn}: ui.badges.optional`, warnings),
       },
       status: {
         progress: resolveText(siteRu?.ui?.status?.progress, siteEn?.ui?.status?.progress, `${pEn}: ui.status.progress`, warnings),
-        optional: resolveText(siteRu?.ui?.status?.optional, siteEn?.ui?.status?.optional, `${pEn}: ui.status.optional`, warnings),
         total: resolveText(siteRu?.ui?.status?.total, siteEn?.ui?.status?.total, `${pEn}: ui.status.total`, warnings),
+        caption_default: resolveText(siteRu?.ui?.status?.caption_default, siteEn?.ui?.status?.caption_default, `${pEn}: ui.status.caption_default`, warnings),
         time_minutes: resolveText(siteRu?.ui?.status?.time_minutes, siteEn?.ui?.status?.time_minutes, `${pEn}: ui.status.time_minutes`, warnings),
         time_hours: resolveText(siteRu?.ui?.status?.time_hours, siteEn?.ui?.status?.time_hours, `${pEn}: ui.status.time_hours`, warnings),
         time_hours_minutes: resolveText(siteRu?.ui?.status?.time_hours_minutes, siteEn?.ui?.status?.time_hours_minutes, `${pEn}: ui.status.time_hours_minutes`, warnings),
       },
       actions: {
         edit_selection: resolveText(siteRu?.ui?.actions?.edit_selection, siteEn?.ui?.actions?.edit_selection, `${pEn}: ui.actions.edit_selection`, warnings),
+        done: resolveText(siteRu?.ui?.actions?.done, siteEn?.ui?.actions?.done, `${pEn}: ui.actions.done`, warnings),
+        skip: resolveText(siteRu?.ui?.actions?.skip, siteEn?.ui?.actions?.skip, `${pEn}: ui.actions.skip`, warnings),
+        manual_instead: resolveText(siteRu?.ui?.actions?.manual_instead, siteEn?.ui?.actions?.manual_instead, `${pEn}: ui.actions.manual_instead`, warnings),
+        back_to: resolveText(siteRu?.ui?.actions?.back_to, siteEn?.ui?.actions?.back_to, `${pEn}: ui.actions.back_to`, warnings),
         reset: resolveText(siteRu?.ui?.actions?.reset, siteEn?.ui?.actions?.reset, `${pEn}: ui.actions.reset`, warnings),
         reset_confirm: resolveText(siteRu?.ui?.actions?.reset_confirm, siteEn?.ui?.actions?.reset_confirm, `${pEn}: ui.actions.reset_confirm`, warnings),
       },
@@ -446,9 +542,10 @@ function loadAndValidate() {
   const seenSectionIds = new Set();
   const seenStepIds = new Set();
   const sections = [];
+  const iconManifest = loadIconManifest(errors);
   const iconsMap = new Map();
 
-  const shieldIcon = loadIconSvg('shield', 'site title', errors);
+  const shieldIcon = loadIcon('shield', iconManifest, 'site title', errors, warnings);
   if (shieldIcon) iconsMap.set('shield', shieldIcon);
 
   for (const filename of ruFiles) {
@@ -511,12 +608,17 @@ function loadAndValidate() {
       errors.push(`en/${filename}: conflicting minutes override`);
     }
 
-    const iconName = secRu.icon || secRu.id;
-    if (secEn.icon !== undefined && secEn.icon !== iconName) {
-      errors.push(`en/${filename}: conflicting icon "${secEn.icon}" (ru has "${iconName}")`);
+    const iconDisabled = secRu.icon === null || secRu.icon === false || secRu.icon === 'none';
+    const iconName = iconDisabled ? null : secRu.icon || secRu.id;
+    if (secEn.icon !== undefined) {
+      const enDisabled = secEn.icon === null || secEn.icon === false || secEn.icon === 'none';
+      const enIconName = enDisabled ? null : secEn.icon;
+      if (enIconName !== iconName) {
+        errors.push(`en/${filename}: conflicting icon "${secEn.icon}" (ru has "${iconName}")`);
+      }
     }
     if (iconName && !iconsMap.has(iconName)) {
-      const iconObj = loadIconSvg(iconName, `ru/${filename}`, errors);
+      const iconObj = loadIcon(iconName, iconManifest, `ru/${filename}`, errors, warnings);
       if (iconObj) iconsMap.set(iconName, iconObj);
     }
 
@@ -574,6 +676,9 @@ function loadAndValidate() {
       if (stRu.callout && !ruCallouts[stRu.callout]) {
         errors.push(`ru ${ctx}: unknown callout "${stRu.callout}"`);
       }
+      if (stRu.branch !== undefined && stRu.branch !== 'checkup' && stRu.branch !== 'manual') {
+        errors.push(`ru ${ctx}: branch must be "checkup" or "manual" (got ${JSON.stringify(stRu.branch)})`);
+      }
       if (stRu.devices !== undefined) {
         if (!Array.isArray(stRu.devices) || stRu.devices.length === 0 || !stRu.devices.every(isNonEmptyString)) {
           errors.push(`ru ${ctx}: devices must be a non-empty array of device IDs`);
@@ -594,8 +699,8 @@ function loadAndValidate() {
         warnings.push(`en/${filename}: missing step "${stRu.id}", falling back to ru`);
         steps.push({
           id: stRu.id,
-          startHere: Boolean(stRu.start_here),
           optional: Boolean(stRu.optional),
+          branch: stRu.branch || null,
           devices: Array.isArray(stRu.devices) ? stRu.devices : null,
           subheading: stRu.subheading ? { ru: stRu.subheading, en: stRu.subheading, enFallback: true } : null,
           title: { ru: stRu.title, en: stRu.title, enFallback: true },
@@ -616,7 +721,7 @@ function loadAndValidate() {
       }
 
       // Guard against conflicting structural overrides in en
-      for (const flag of ['start_here', 'optional', 'callout']) {
+      for (const flag of ['optional', 'callout', 'branch']) {
         if (stEn[flag] !== undefined && stEn[flag] !== stRu[flag]) {
           errors.push(`en ${ctx}: conflicting "${flag}" (en=${JSON.stringify(stEn[flag])}, ru=${JSON.stringify(stRu[flag])})`);
         }
@@ -654,8 +759,8 @@ function loadAndValidate() {
 
       steps.push({
         id: stRu.id,
-        startHere: Boolean(stRu.start_here),
         optional: Boolean(stRu.optional),
+        branch: stRu.branch || null,
         devices: Array.isArray(stRu.devices) ? stRu.devices : null,
         subheading: stRu.subheading
           ? resolveText(stRu.subheading, stEn.subheading, `en ${ctx}: subheading`, warnings)
@@ -668,12 +773,86 @@ function loadAndValidate() {
       });
     }
 
+    const checkupSteps = steps.filter((s) => s.branch === 'checkup');
+    const manualSteps = steps.filter((s) => s.branch === 'manual');
+    const hasFork = checkupSteps.length > 0 || manualSteps.length > 0;
+    if (hasFork) {
+      if (checkupSteps.length === 0 || manualSteps.length === 0) {
+        errors.push(`ru/${filename}: forked section must define both "checkup" and "manual" steps`);
+      } else {
+        let seenManual = false;
+        let leftManual = false;
+        for (const st of steps) {
+          if (st.branch === 'checkup' && seenManual) {
+            errors.push(`ru/${filename}: "checkup" steps must appear before "manual" steps`);
+            break;
+          }
+          if (st.branch === 'manual') {
+            if (leftManual) {
+              errors.push(`ru/${filename}: "manual" steps must be contiguous`);
+              break;
+            }
+            seenManual = true;
+          } else if (seenManual) {
+            leftManual = true;
+          }
+        }
+      }
+    }
+
+    let fork = null;
+    if (secRu.fork !== undefined && !hasFork) {
+      errors.push(`ru/${filename}: fork config requires both "checkup" and "manual" branch steps`);
+    }
+    if (secEn.fork !== undefined && !hasFork) {
+      errors.push(`en/${filename}: fork config requires both "checkup" and "manual" branch steps`);
+    }
+    if (hasFork) {
+      if (secRu.fork !== undefined && (typeof secRu.fork !== 'object' || secRu.fork === null || Array.isArray(secRu.fork))) {
+        errors.push(`ru/${filename}: fork must be an object`);
+      } else {
+        if (secRu.fork?.to_manual !== undefined) {
+          assertNonEmptyString(secRu.fork.to_manual, `ru/${filename}: fork.to_manual`, errors);
+        }
+        if (secRu.fork?.default_name !== undefined) {
+          assertNonEmptyString(secRu.fork.default_name, `ru/${filename}: fork.default_name`, errors);
+        }
+        if (!secRu.fork?.to_manual && secEn.fork?.to_manual) {
+          errors.push(`en/${filename}: extra fork.to_manual not present in ru/${filename}`);
+        }
+        if (!secRu.fork?.default_name && secEn.fork?.default_name) {
+          errors.push(`en/${filename}: extra fork.default_name not present in ru/${filename}`);
+        }
+
+        const toManual = secRu.fork?.to_manual
+          ? resolveText(secRu.fork.to_manual, secEn.fork?.to_manual, `en/${filename}: fork.to_manual`, warnings)
+          : site.ui.actions.manual_instead;
+
+        const defaultName = secRu.fork?.default_name
+          ? resolveText(secRu.fork.default_name, secEn.fork?.default_name, `en/${filename}: fork.default_name`, warnings)
+          : checkupSteps[0]
+            ? checkupSteps[0].title
+            : secTitle;
+
+        fork = {
+          toManual,
+          backLabel: {
+            ru: site.ui.actions.back_to.ru.replace('{name}', defaultName.ru),
+            en: site.ui.actions.back_to.en.replace('{name}', defaultName.en),
+            enFallback: site.ui.actions.back_to.enFallback || defaultName.enFallback,
+          },
+        };
+      }
+    }
+
     sections.push({
       id: secRu.id,
       phase: secRu.phase,
       kind,
       alwaysIncluded,
       pickerGroup,
+      hasFork,
+      fork,
       icon: iconName,
       minutes: minutes || 5,
       title: secTitle,
@@ -738,14 +917,16 @@ function loadAndValidate() {
   // Order sections by phase order (preserving filename order within each phase)
   const orderedSections = phases.flatMap((phase) => sections.filter((sec) => sec.phase === phase.id));
 
-  return { site, callouts, phases, sections: orderedSections, icons: Array.from(iconsMap.values()), warnings };
+  return { site, callouts, phases, sections: orderedSections, iconsMap, warnings };
 }
 
-function renderSvgSprite(icons) {
-  const symbols = icons
+function renderSvgSprite(iconsMap) {
+  const uiIcons = Array.from(iconsMap.values()).filter((ico) => ico.kind === 'ui');
+  if (uiIcons.length === 0) return '';
+  const symbols = uiIcons
     .map(
       (ico) =>
-        `    <symbol id="ico-${escapeHtml(ico.name)}" viewBox="${escapeHtml(ico.viewBox)}">${ico.inner}</symbol>`
+        `    <symbol id="ico-${escapeHtml(ico.name)}" viewBox="${escapeHtml(ico.viewBox)}"${ico.symbolAttrs}>${ico.inner}</symbol>`
     )
     .join('\n');
   return `  <svg class="svg-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -753,14 +934,27 @@ ${symbols}
   </svg>`;
 }
 
-function renderHeader(site, sections) {
+function renderPickerHeader(site, iconsMap) {
+  const langGroupLabel = `${site.ui.lang_group_label.ru} / ${site.ui.lang_group_label.en}`;
+  return `    <header>
+      <div class="bar">
+        <div class="seg lang-seg" role="group" aria-label="${escapeHtml(langGroupLabel)}">
+          <button id="l-ru" data-lang="ru" aria-pressed="true">${escapeHtml(site.ui.language_name.ru)}</button>
+          <button id="l-en" data-lang="en" aria-pressed="false">${escapeHtml(site.ui.language_name.en)}</button>
+        </div>
+      </div>
+      <h1 class="site-title">${renderIcon('shield', iconsMap, 'ico-title')}<span>${bilingual(escapeHtml(site.title.ru), escapeHtml(site.title.en), site.title.enFallback)}</span></h1>
+    </header>`;
+}
+
+function renderChecklistHeader(site, sections, iconsMap) {
   const langGroupLabel = `${site.ui.lang_group_label.ru} / ${site.ui.lang_group_label.en}`;
   const tocLabel = `${site.ui.toc_label.ru} / ${site.ui.toc_label.en}`;
 
   const tocButtons = sections
     .map(
       (sec) =>
-        `        <button id="k-${escapeHtml(sec.id)}" data-go="${escapeHtml(sec.id)}"><span class="toc-label">${renderIcon(sec.icon, 'ico-toc')}<span class="toc-text">${bilingual(escapeHtml(sec.title.ru), escapeHtml(sec.title.en), sec.title.enFallback)}</span></span><b></b></button>`
+        `        <button id="k-${escapeHtml(sec.id)}" data-go="${escapeHtml(sec.id)}"><span class="toc-label">${renderIcon(sec.icon, iconsMap, 'ico-toc')}<span class="toc-text">${bilingual(escapeHtml(sec.title.ru), escapeHtml(sec.title.en), sec.title.enFallback)}</span></span><span class="toc-prog" aria-hidden="true"></span></button>`
     )
     .join('\n');
 
@@ -771,26 +965,34 @@ function renderHeader(site, sections) {
           <button id="l-en" data-lang="en" aria-pressed="false">${escapeHtml(site.ui.language_name.en)}</button>
         </div>
       </div>
-      <h1 class="site-title">${renderIcon('shield', 'ico-title')}<span>${bilingual(escapeHtml(site.title.ru), escapeHtml(site.title.en), site.title.enFallback)}</span></h1>
-      <div class="checklist-only">
-        <div class="checklist-meta">
-          <p id="lead"></p>
-          <button type="button" id="edit-selection" class="plain edit-btn">${bilingual(escapeHtml(site.ui.actions.edit_selection.ru), escapeHtml(site.ui.actions.edit_selection.en), site.ui.actions.edit_selection.enFallback)}</button>
-        </div>
-        <nav id="toc" aria-label="${escapeHtml(tocLabel)}">
-${tocButtons}
-        </nav>
-        <p id="total" aria-live="polite"></p>
+      <h1 class="site-title">${renderIcon('shield', iconsMap, 'ico-title')}<span>${bilingual(escapeHtml(site.title.ru), escapeHtml(site.title.en), site.title.enFallback)}</span></h1>
+      <div class="checklist-meta">
+        <p id="lead"></p>
+        <a id="edit-selection" href="./" class="plain edit-btn">${bilingual(escapeHtml(site.ui.actions.edit_selection.ru), escapeHtml(site.ui.actions.edit_selection.en), site.ui.actions.edit_selection.enFallback)}</a>
       </div>
+      <nav id="toc" aria-label="${escapeHtml(tocLabel)}">
+${tocButtons}
+      </nav>
     </header>`;
 }
 
-function renderPicker(site, sections) {
+function renderProgressBar(site) {
+  const progressLabel = `${site.ui.progress_label.ru} / ${site.ui.progress_label.en}`;
+  return `    <div id="progress-bar">
+      <div id="progress-slots" role="navigation" aria-label="${escapeHtml(progressLabel)}"></div>
+      <div class="progress-meta">
+        <span id="progress-caption">${bilingual(escapeHtml(site.ui.status.caption_default.ru), escapeHtml(site.ui.status.caption_default.en), site.ui.status.caption_default.enFallback)}</span>
+        <span id="total" aria-live="polite"></span>
+      </div>
+    </div>`;
+}
+
+function renderPicker(site, sections, iconsMap) {
   const deviceSections = sections.filter((sec) => sec.kind === 'device');
   const deviceChips = deviceSections
     .map(
       (sec) =>
-        `          <button type="button" class="chip chip-device" data-pick="${escapeHtml(sec.id)}" data-kind="device" aria-pressed="false">${renderIcon(sec.icon, 'ico-chip')}<span>${bilingual(escapeHtml(sec.title.ru), escapeHtml(sec.title.en), sec.title.enFallback)}</span><span class="chip-check" aria-hidden="true"></span></button>`
+        `          <button type="button" class="chip chip-device" data-pick="${escapeHtml(sec.id)}" data-kind="device" aria-pressed="false">${renderIcon(sec.icon, iconsMap, 'ico-chip')}<span>${bilingual(escapeHtml(sec.title.ru), escapeHtml(sec.title.en), sec.title.enFallback)}</span><span class="chip-check" aria-hidden="true"></span></button>`
     )
     .join('\n');
 
@@ -803,7 +1005,7 @@ function renderPicker(site, sections) {
       const chips = groupSections
         .map(
           (sec) =>
-            `            <button type="button" class="chip" data-pick="${escapeHtml(sec.id)}" data-kind="service" aria-pressed="false">${renderIcon(sec.icon, 'ico-chip')}<span>${bilingual(escapeHtml(sec.title.ru), escapeHtml(sec.title.en), sec.title.enFallback)}</span><span class="chip-check" aria-hidden="true"></span></button>`
+            `            <button type="button" class="chip" data-pick="${escapeHtml(sec.id)}" data-kind="service" aria-pressed="false">${renderIcon(sec.icon, iconsMap, 'ico-chip')}<span>${bilingual(escapeHtml(sec.title.ru), escapeHtml(sec.title.en), sec.title.enFallback)}</span><span class="chip-check" aria-hidden="true"></span></button>`
         )
         .join('\n');
       return `        <div class="picker-card" data-group="${escapeHtml(group.id)}">
@@ -816,7 +1018,7 @@ ${chips}
     .filter(Boolean)
     .join('\n');
 
-  return `    <section id="picker" class="setup-only">
+  return `    <section id="picker">
       <p class="picker-lead">${bilingual(escapeHtml(site.picker.lead.ru), escapeHtml(site.picker.lead.en), site.picker.lead.enFallback)}</p>
       <div class="picker-block">
         <h2 class="picker-heading">${bilingual(escapeHtml(site.picker.devices_title.ru), escapeHtml(site.picker.devices_title.en), site.picker.devices_title.enFallback)}</h2>
@@ -838,7 +1040,7 @@ ${groupCards}
 
 function renderBeforeStart(site) {
   const enLang = site.before_start.body.enFallback ? DEFAULT_LANG : SECONDARY_LANG;
-  return `    <section id="start" class="checklist-only">
+  return `    <section id="start">
       <h2>${bilingual(escapeHtml(site.before_start.title.ru), escapeHtml(site.before_start.title.en), site.before_start.title.enFallback)}</h2>
       <div class="r" lang="ru">
         ${renderBlockMd(site.before_start.body.ru)}
@@ -849,7 +1051,7 @@ function renderBeforeStart(site) {
     </section>`;
 }
 
-function renderStep(step, site, callouts) {
+function renderStep(step, sec, site, callouts) {
   const parts = [];
 
   if (step.subheading) {
@@ -859,11 +1061,6 @@ function renderStep(step, site, callouts) {
   }
 
   const badges = [];
-  if (step.startHere) {
-    badges.push(
-      `<span class="opt start">${bilingual(escapeHtml(site.ui.badges.start_here.ru), escapeHtml(site.ui.badges.start_here.en), site.ui.badges.start_here.enFallback)}</span>`
-    );
-  }
   if (step.optional) {
     badges.push(
       `<span class="opt">${bilingual(escapeHtml(site.ui.badges.optional.ru), escapeHtml(site.ui.badges.optional.en), site.ui.badges.optional.enFallback)}</span>`
@@ -898,19 +1095,28 @@ function renderStep(step, site, callouts) {
   }
 
   const devicesAttr = step.devices ? ` data-devices="${escapeHtml(step.devices.join(','))}"` : '';
+  const branchAttr = step.branch ? ` data-branch="${escapeHtml(step.branch)}"` : '';
+  const manualLabel = sec.fork?.toManual || site.ui.actions.manual_instead;
+  const manualBtnHtml =
+    step.branch === 'checkup'
+      ? `\n                <button type="button" class="pill pill-manual" data-act="manual" data-sec="${escapeHtml(sec.id)}"><span class="pill-ico" aria-hidden="true">≡</span>${bilingual(escapeHtml(manualLabel.ru), escapeHtml(manualLabel.en), manualLabel.enFallback)}</button>`
+      : '';
 
-  parts.push(`            <div class="step" data-optional="${step.optional}"${devicesAttr}>
-              <input type="checkbox" id="${escapeHtml(step.id)}">
-              <div>
-                <label for="${escapeHtml(step.id)}">${bilingual(escapeHtml(step.title.ru), escapeHtml(step.title.en), step.title.enFallback)}${badges.join('')}</label>
+  parts.push(`            <div class="step" id="${escapeHtml(step.id)}" data-step="${escapeHtml(step.id)}" data-state="empty" data-optional="${step.optional}"${branchAttr}${devicesAttr} data-title-ru="${escapeHtml(step.title.ru)}" data-title-en="${escapeHtml(step.title.en)}">
+              <div class="step-content">
+                <div class="step-title">${bilingual(escapeHtml(step.title.ru), escapeHtml(step.title.en), step.title.enFallback)}${badges.join('')}</div>
                 ${renderStepBody(step.body)}${calloutHtml}${pathHtml}${linkHtml}
+              </div>
+              <div class="step-actions">
+                <button type="button" class="pill pill-done" data-act="done" data-step="${escapeHtml(step.id)}" aria-pressed="false"><span class="pill-ico" aria-hidden="true">✓</span>${bilingual(escapeHtml(site.ui.actions.done.ru), escapeHtml(site.ui.actions.done.en), site.ui.actions.done.enFallback)}</button>${manualBtnHtml}
+                <button type="button" class="pill pill-skip" data-act="skip" data-step="${escapeHtml(step.id)}" aria-pressed="false"><span class="pill-ico" aria-hidden="true">×</span>${bilingual(escapeHtml(site.ui.actions.skip.ru), escapeHtml(site.ui.actions.skip.en), site.ui.actions.skip.enFallback)}</button>
               </div>
             </div>`);
 
   return parts.join('\n');
 }
 
-function renderMain(phases, sections, site, callouts) {
+function renderMain(phases, sections, site, callouts, iconsMap) {
   const phaseSections = phases
     .map((phase) => {
       const grouped = sections.filter((sec) => sec.phase === phase.id);
@@ -920,12 +1126,24 @@ function renderMain(phases, sections, site, callouts) {
           const introHtml = sec.intro
             ? `\n            <p>${bilingual(renderInlineMd(sec.intro.ru), renderInlineMd(sec.intro.en), sec.intro.enFallback)}</p>`
             : '';
-          const stepsHtml = sec.steps.map((step) => renderStep(step, site, callouts)).join('\n');
 
-          return `        <details id="${escapeHtml(sec.id)}" data-section data-kind="${escapeHtml(sec.kind)}" data-always="${sec.alwaysIncluded}" data-minutes="${sec.minutes}"${openAttr}>
-          <summary>${renderIcon(sec.icon, 'ico-sec')}<span class="sec-title">${bilingual(escapeHtml(sec.title.ru), escapeHtml(sec.title.en), sec.title.enFallback)}</span><b></b></summary>
+          let insertedForkBack = false;
+          const stepChunks = [];
+          for (const step of sec.steps) {
+            if (sec.hasFork && step.branch === 'manual' && !insertedForkBack) {
+              insertedForkBack = true;
+              const backLabel = sec.fork.backLabel;
+              stepChunks.push(
+                `            <div class="fork-back" data-fork-back="${escapeHtml(sec.id)}" hidden>\n              <button type="button" class="plain" data-act="checkup" data-sec="${escapeHtml(sec.id)}">${bilingual(escapeHtml(backLabel.ru), escapeHtml(backLabel.en), backLabel.enFallback)}</button>\n            </div>`
+              );
+            }
+            stepChunks.push(renderStep(step, sec, site, callouts));
+          }
+
+          return `        <details id="${escapeHtml(sec.id)}" data-section data-kind="${escapeHtml(sec.kind)}" data-always="${sec.alwaysIncluded}" data-has-fork="${sec.hasFork}" data-minutes="${sec.minutes}" data-title-ru="${escapeHtml(sec.title.ru)}" data-title-en="${escapeHtml(sec.title.en)}"${openAttr}>
+          <summary>${renderIcon(sec.icon, iconsMap, 'ico-sec')}<span class="sec-title">${bilingual(escapeHtml(sec.title.ru), escapeHtml(sec.title.en), sec.title.enFallback)}</span><b></b></summary>
           <div class="body">${introHtml}
-${stepsHtml}
+${stepChunks.join('\n')}
           </div>
         </details>`;
         })
@@ -939,7 +1157,7 @@ ${detailsBlocks}
     })
     .join('\n');
 
-  return `    <main id="main" class="checklist-only">
+  return `    <main id="main">
 ${phaseSections}
     </main>`;
 }
@@ -957,7 +1175,7 @@ function renderScamRules(site) {
     .join('\n');
   const introEnLang = site.scam_rules.intro.enFallback ? ' lang="ru"' : '';
 
-  return `    <section id="rules" class="checklist-only">
+  return `    <section id="rules">
       <h2>${bilingual(escapeHtml(site.scam_rules.title.ru), escapeHtml(site.scam_rules.title.en), site.scam_rules.title.enFallback)}</h2>
       <div class="r" lang="ru">
         <p>${renderInlineMd(site.scam_rules.intro.ru)}</p>
@@ -976,7 +1194,7 @@ ${enItems}
 
 function renderFooter(site) {
   const incEnLang = site.incident_response.body.enFallback ? DEFAULT_LANG : SECONDARY_LANG;
-  return `    <section class="checklist-only">
+  return `    <section>
       <h2>${bilingual(escapeHtml(site.incident_response.title.ru), escapeHtml(site.incident_response.title.en), site.incident_response.title.enFallback)}</h2>
       <p class="r" lang="ru">${renderInlineMd(site.incident_response.body.ru)}</p>
       <p class="e" lang="${incEnLang}">${renderInlineMd(site.incident_response.body.en)}</p>
@@ -984,20 +1202,22 @@ function renderFooter(site) {
     </section>`;
 }
 
-function buildUiStringsJson(site) {
+function buildUiStringsJson(site, sections) {
   const payload = {
     ru: {
       title: site.title.ru,
       lead: site.ui.lead.ru,
       status: {
         progress: site.ui.status.progress.ru,
-        optional: site.ui.status.optional.ru,
         total: site.ui.status.total.ru,
+        caption_default: site.ui.status.caption_default.ru,
         time_minutes: site.ui.status.time_minutes.ru,
         time_hours: site.ui.status.time_hours.ru,
         time_hours_minutes: site.ui.status.time_hours_minutes.ru,
       },
       actions: {
+        done: site.ui.actions.done.ru,
+        skip: site.ui.actions.skip.ru,
         reset: site.ui.actions.reset.ru,
         reset_confirm: site.ui.actions.reset_confirm.ru,
       },
@@ -1011,13 +1231,15 @@ function buildUiStringsJson(site) {
       lead: site.ui.lead.en,
       status: {
         progress: site.ui.status.progress.en,
-        optional: site.ui.status.optional.en,
         total: site.ui.status.total.en,
+        caption_default: site.ui.status.caption_default.en,
         time_minutes: site.ui.status.time_minutes.en,
         time_hours: site.ui.status.time_hours.en,
         time_hours_minutes: site.ui.status.time_hours_minutes.en,
       },
       actions: {
+        done: site.ui.actions.done.en,
+        skip: site.ui.actions.skip.en,
         reset: site.ui.actions.reset.en,
         reset_confirm: site.ui.actions.reset_confirm.en,
       },
@@ -1027,38 +1249,68 @@ function buildUiStringsJson(site) {
       },
     },
     defaults: site.picker.defaults,
+    catalog: {
+      pickable: sections.filter((s) => !s.alwaysIncluded).map((s) => s.id),
+      always: sections.filter((s) => s.alwaysIncluded).map((s) => s.id),
+      devices: sections.filter((s) => s.kind === 'device').map((s) => s.id),
+      forked: sections.filter((s) => s.hasFork).map((s) => s.id),
+    },
   };
   return JSON.stringify(payload).replace(/</g, '\\u003c');
 }
 
 function build() {
-  const { site, callouts, phases, sections, icons, warnings } = loadAndValidate();
+  const { site, callouts, phases, sections, iconsMap, warnings } = loadAndValidate();
   const totalSteps = sections.reduce((sum, sec) => sum + sec.steps.length, 0);
+  const allIcons = Array.from(iconsMap.values());
+  const uiCount = allIcons.filter((i) => i.kind === 'ui').length;
+  const serviceIcons = allIcons.filter((i) => i.kind === 'service');
   const warnSuffix = warnings.length > 0 ? ` [${warnings.length} warning(s)]` : '';
+  const iconsSummary = `${uiCount} ui + ${serviceIcons.length} service icons`;
 
   if (CHECK_ONLY) {
-    console.log(`Validation passed: ${phases.length} phases, ${sections.length} sections, ${totalSteps} steps, ${icons.length} icons (ru + en)${warnSuffix}.`);
+    console.log(`Validation passed: ${phases.length} phases, ${sections.length} sections, ${totalSteps} steps, ${iconsSummary} (ru + en)${warnSuffix}.`);
     return;
   }
 
-  const template = fs.readFileSync(path.join(SRC_DIR, 'template.html'), 'utf8');
-  const html = template
+  const uiStringsJson = buildUiStringsJson(site, sections);
+  const svgSprite = renderSvgSprite(iconsMap);
+
+  const pickerTemplate = fs.readFileSync(path.join(SRC_DIR, 'picker.html'), 'utf8');
+  const pickerHtml = pickerTemplate
     .replace('{{TITLE}}', escapeHtml(site.title.ru))
-    .replace('{{SVG_SPRITE}}', renderSvgSprite(icons))
-    .replace('{{HEADER}}', renderHeader(site, sections))
-    .replace('{{PICKER}}', renderPicker(site, sections))
+    .replace('{{SVG_SPRITE}}', svgSprite)
+    .replace('{{HEADER}}', renderPickerHeader(site, iconsMap))
+    .replace('{{PICKER}}', renderPicker(site, sections, iconsMap))
+    .replace('{{UI_STRINGS}}', uiStringsJson);
+
+  const checklistTemplate = fs.readFileSync(path.join(SRC_DIR, 'checklist.html'), 'utf8');
+  const checklistHtml = checklistTemplate
+    .replace('{{TITLE}}', escapeHtml(site.title.ru))
+    .replace('{{SVG_SPRITE}}', svgSprite)
+    .replace('{{HEADER}}', renderChecklistHeader(site, sections, iconsMap))
+    .replace('{{PROGRESS_BAR}}', renderProgressBar(site))
     .replace('{{BEFORE_START}}', renderBeforeStart(site))
-    .replace('{{MAIN}}', renderMain(phases, sections, site, callouts))
+    .replace('{{MAIN}}', renderMain(phases, sections, site, callouts, iconsMap))
     .replace('{{SCAM_RULES}}', renderScamRules(site))
     .replace('{{FOOTER}}', renderFooter(site))
-    .replace('{{UI_STRINGS}}', buildUiStringsJson(site));
+    .replace('{{UI_STRINGS}}', uiStringsJson);
 
   fs.mkdirSync(DIST_DIR, { recursive: true });
-  fs.writeFileSync(path.join(DIST_DIR, 'index.html'), html, 'utf8');
+  const distIconsDir = path.join(DIST_DIR, 'icons');
+  fs.rmSync(distIconsDir, { recursive: true, force: true });
+  if (serviceIcons.length > 0) {
+    fs.mkdirSync(distIconsDir, { recursive: true });
+    for (const ico of serviceIcons) {
+      fs.copyFileSync(ico.srcPath, path.join(distIconsDir, ico.filename));
+    }
+  }
+  fs.writeFileSync(path.join(DIST_DIR, 'index.html'), pickerHtml, 'utf8');
+  fs.writeFileSync(path.join(DIST_DIR, 'checklist.html'), checklistHtml, 'utf8');
   fs.copyFileSync(path.join(SRC_DIR, 'styles.css'), path.join(DIST_DIR, 'styles.css'));
   fs.copyFileSync(path.join(SRC_DIR, 'app.js'), path.join(DIST_DIR, 'app.js'));
 
-  console.log(`Built dist/ (${phases.length} phases, ${sections.length} sections, ${totalSteps} steps, ${icons.length} icons)${warnSuffix}.`);
+  console.log(`Built dist/ (2 pages, ${phases.length} phases, ${sections.length} sections, ${totalSteps} steps, ${iconsSummary})${warnSuffix}.`);
 }
 
 build();

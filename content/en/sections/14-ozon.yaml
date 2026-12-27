@@ -5,25 +5,25 @@ intro: Shopping, saved cards and Ozon Bank. Scammers target Ozon accounts to pla
 
 steps:
   - id: oz-num
-    title: Check your phone number and email
+    title: Phone number and email
     body: Make sure your current Russian (+7) number is linked and keep the SIM active. Confirm an email address (such as Gmail) so you don't lose access to the account.
     path: My Ozon → My Ozon ID → Account
     link:
       label: "Ozon ID"
 
   - id: oz-bio
-    title: Turn on biometrics or a PIN lock in the app
+    title: Biometrics or PIN lock
     body: Protects your account and Ozon Bank if someone picks up your unlocked phone.
     path: My Ozon → My Ozon ID → Biometric sign-in
 
   - id: oz-dev
-    title: Check active devices and sessions
+    title: Active devices and sessions
     body: Disconnect devices you don't recognise. If unsure, choose "Выйти из всех сеансов" (Sign out of all sessions) and sign in again on your own.
     path: My Ozon → My Ozon ID → Authorised devices
     link:
       label: "Ozon ID"
 
   - id: oz-cards
-    title: Check saved bank cards
+    title: Saved bank cards
     body: Remove old or unused cards.
     path: My Ozon → Payment methods

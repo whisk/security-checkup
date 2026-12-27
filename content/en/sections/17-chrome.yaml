@@ -5,7 +5,7 @@ intro: Passwords and sync are shared across every device signed in to your Googl
 
 steps:
   - id: c-chrome
-    title: Run Safety Check
+    title: Safety Check
     body: |-
       Chrome finds what needs fixing.
       **What it covers:** browser updates, leaked passwords and (on desktop) harmful extensions.
@@ -14,12 +14,12 @@ steps:
 
   - id: c-ext
     subheading: Chrome on Mac
-    title: Remove extensions you don't need
+    title: Extensions
     body: Many extensions can see page contents, including what you type. Keep only the ones you use.
     path: Chrome → ⋮ → Extensions → Manage Extensions
 
   - id: p-fill
     subheading: Chrome on iPhone and iPad
-    title: Use Google passwords on iPhone and iPad
+    title: Google passwords on iPhone and iPad
     body: A password manager creates and fills in passwords for you. Install Chrome, sign in to Google and save new passwords there. Any you already have with Apple can stay.
     path: Settings → General → AutoFill & Passwords → Chrome
